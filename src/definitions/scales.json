@@ -1,21 +1,24 @@
 {
-    "major": {
-        "intervals": [0, 2, 4, 5, 7, 9, 11],
-        "names": ["ionian"]
-    },
-    "minor": {
-        "intervals": [0, 2, 3, 5, 7, 8, 10],
-        "names": ["aeolian"]
-    },
     "akebono": {
         "intervals": [0, 2, 3, 7, 9]
+    },
+    "arabian": {
+        "intervals": [0, 2, 4, 5, 6, 8, 10],
+        "names": ["major locrian"]
+    },
+    "balinese pelog": {
+        "intervals": [0, 1, 3, 7, 8]
     },
     "blues": {
         "intervals": [0, 3, 5, 6, 7, 10]
     },
+    "blues major": {
+        "intervals": [0, 2, 5, 7, 9],
+        "names": ["ritusen", "scottish pentatonic"]
+    },
     "double harmonic": {
         "intervals": [0, 1, 4, 5, 7, 8, 11],
-        "names": ["byzantine"]
+        "names": ["byzantine", "maqam hijaz"]
     },
     "chinese": {
         "intervals": [0, 4, 6, 7, 11]
@@ -25,7 +28,7 @@
     },
     "diminished": {
         "intervals": [0, 2, 3, 5, 6, 8, 9, 11],
-        "names": ["arabian", "diminished whole-half"]
+        "names": ["diminished whole-half"]
     },
     "diminished dominant": {
         "intervals": [0, 1, 3, 4, 6, 7, 9, 10],
@@ -37,9 +40,9 @@
     "enigmatic": {
         "intervals": [0, 1, 4, 6, 8, 10, 11]
     },
-    "egyptian pentatonic": {
+    "egyptian": {
         "intervals": [0, 2, 5, 7, 10],
-        "names": ["jin yu"]
+        "names": ["jin yu", "suspended pentatonic"]
     },
     "han kumoi": {
         "intervals": [0, 2, 5, 7, 8]
@@ -50,20 +53,33 @@
     "hatakambari": {
         "intervals": [0, 1, 4, 5, 7, 10, 11]
     },
+    "hindu": {
+        "intervals": [0, 2, 4, 5, 7, 8, 10],
+        "names": ["aeolian dominant", "mixolydian b6", "major-minor"]
+    },
     "hirajoshi": {
         "intervals": [0, 2, 3, 7, 8]
     },
     "hungarian gypsy": {
-        "intervals": [0, 2, 3, 6, 7, 8, 11]
+        "intervals": [0, 2, 3, 6, 7, 8, 11],
+        "names": ["hungarian minor", "double harmonic minor", "gypsy minor"]
+    },
+    "hungarian major": {
+        "intervals": [0, 3, 4, 6, 7, 9, 10]
     },
     "indian (raga asavari) ascending": {
-        "intervals": [0, 1, 5, 7, 8]
+        "intervals": [0, 1, 5, 7, 8],
+        "names": ["hon kumoi"]
     },
     "iwato": {
         "intervals": [0, 1, 5, 6, 10]
     },
+    "javanese pelog": {
+        "intervals": [0, 1, 3, 5, 7, 9, 10]
+    },
     "kokin-joshi": {
-        "intervals": [0, 1, 5, 7, 10]
+        "intervals": [0, 1, 5, 7, 10],
+        "names": ["insen"]
     },
     "locrian": {
         "intervals": [0, 1, 3, 5, 6, 8, 10]
@@ -74,11 +90,31 @@
     "lydian augmented": {
         "intervals": [0, 2, 4, 6, 8, 9, 11]
     },
+    "lydian dominant": {
+        "intervals": [0, 2, 4, 6, 7, 9, 10],
+        "names": ["overtone"]
+    },
+    "major": {
+        "intervals": [0, 2, 4, 5, 7, 9, 11],
+        "names": ["ionian"]
+    },
+    "minor": {
+        "intervals": [0, 2, 3, 5, 7, 8, 10],
+        "names": ["aeolian"]
+    },
     "mixolydian": {
         "intervals": [0, 2, 4, 5, 7, 9, 10]
     },
+    "neapolitan major": {
+        "intervals": [0, 1, 3, 5, 7, 9, 11]
+    },
+    "neapolitan minor": {
+        "intervals": [0, 1, 3, 5, 7, 8, 11],
+        "names": ["harmonic minor b2, phrygian major 7"]
+    },
     "oriental": {
-        "intervals": [0, 1, 4, 5, 6, 9, 10]
+        "intervals": [0, 1, 4, 5, 6, 9, 10],
+        "names": ["asian"]
     },
     "pentatonic major": {
         "intervals": [0, 2, 4, 7, 9],
@@ -96,7 +132,7 @@
     },
     "phrygian dominant": {
         "intervals": [0, 1, 4, 5, 7, 8, 10],
-        "names": ["freygish", "hijaz", "dromos hitzaz"]
+        "names": ["dromos hitzaz", "freygish", "hijaz", "jewish scale", "spanish gypsy"]
     },
     "prometheus": {
         "intervals": [0, 2, 4, 6, 9, 10]
@@ -104,9 +140,8 @@
     "prometheus neapolitan": {
         "intervals": [0, 1, 4, 6, 9, 10]
     },
-    "blues major": {
-        "intervals": [0, 2, 5, 7, 9],
-        "names": ["ritusen"]
+    "ritsu onkai": {
+        "intervals": [0, 1, 3, 5, 8, 10]
     },
     "super locrian": {
         "intervals": [0, 1, 3, 4, 6, 8, 10],
@@ -119,6 +154,10 @@
     "romanian": {
         "intervals": [0, 2, 3, 6, 7, 9, 10],
         "names": ["ukranian dorian"]
+    },
+    "romanian major": {
+        "intervals": [0, 1, 4, 6, 7, 9, 10],
+        "names": ["lydian dominant b2"]
     },
     "whole tone": {
         "intervals": [0, 2, 4, 6, 8, 10]
