@@ -112,7 +112,8 @@ export default {
         ...mapMutations([
             "setAppMode",
             "setKey",
-            "setScale",
+            "setScaleId",
+            "setScaleName",
         ]),
         calculateChord() {
             // chord fingering changed, try to retrieve whether the chord fingering represents a known chord
@@ -205,7 +206,8 @@ export default {
         showScale( key, scale ) {
             this.setAppMode( 0 );
             this.setKey( key );
-            this.setScale( scale );
+            this.setScaleId( scale );
+            this.setScaleName( scale );
         },
     }
 };

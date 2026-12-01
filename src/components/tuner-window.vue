@@ -164,6 +164,7 @@ export default {
 
     &__title {
         margin: 0;
+        color: #fff;
     }
 
     .content {

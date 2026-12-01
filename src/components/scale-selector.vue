@@ -1,7 +1,7 @@
 /**
  * The MIT License (MIT)
  *
- * Copyright (c) 2019-2022 Igor Zinken - https://www.igorski.nl
+ * Copyright (c) 2019-2026 Igor Zinken - https://www.igorski.nl
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
@@ -53,17 +53,17 @@
                 on the fretboard and we'll tell you what you are playing (and what scales go with it).
             </div>
             <li
-                v-for="{ value, shortName } in availableScales"
+                v-for="{ value, name, text } in availableScales"
                 :key="value"
                 class="scale-list__entry"
-                :data-value="value"
-                :class="{ selected: value === selectedScale }"
+                :data-name="name"
+                :class="{ selected: name === scaleName }"
             >
                 <button
                     type="button"
                     class="scale-list__entry-button"
                     @click="selectedScale = value"
-                >{{ shortName }}</button>
+                >{{ text }}</button>
             </li>
         </ul>
     </div>
@@ -90,7 +90,8 @@ export default {
         ...mapState([
             "key",
             "notes",
-            "scale",
+            "scaleId",
+            "scaleName",
             "scales",
         ]),
         ...mapGetters([
@@ -103,20 +104,28 @@ export default {
             if ( !this.enabled ) {
                 return [];
             }
-            return Object.entries( this.scales ).map(([ value, data ]) => {
-                let text = value;
+            // every scale that is known under multiple names
+            // is duplicated under each alternate name
+            // this makes it easier to search for specific entries
+            let internalValueId = -1;
+            return Object.entries( this.scales ).reduce(( acc, [ value, data ]) => {
                 if ( Array.isArray( data.names )) {
-                    text = `${value} / ${data.names.join( " / ")}`;
+                    for( const name of data.names ) {
+                        acc.push({ text: ucFirst( name ), value: ++internalValueId, name, id: value });
+                    }
                 }
-                return { text: ucFirst( text ), value, shortName: ucFirst( value ) };
-            }).sort(( a, b ) => a.text > b.text ? 1 : -1 );
+                acc.push({ text: ucFirst( value ), value: ++internalValueId, name: value, id: value });
+                return acc;
+            }, []).sort(( a, b ) => a.text > b.text ? 1 : -1 );
         },
         selectedScale: {
             get() {
-                return this.scale;
+                return this.scaleId;
             },
-            set( value ) {
-                this.setScale( value );
+            set( internalValueId ) {
+                const scale = this.availableScales.find(({ value }) => value === internalValueId );
+                this.setScaleId( scale.id );
+                this.setScaleName( scale.name );
             }
         },
         selectedKey: {
@@ -147,14 +156,15 @@ export default {
     methods: {
         ...mapMutations([
             "setKey",
-            "setScale",
+            "setScaleId",
+            "setScaleName",
             "setScaleSelectorOpened",
         ]),
         handleClose() {
             this.$emit( "close" );
         },
-        handleScaleSearch( scale ) {
-            this.selectedScale = scale;
+        handleScaleSearch( internalValueId ) {
+            this.selectedScale = internalValueId;
             this.scrollToSelection();
         },
         scrollToSelection() {
@@ -162,7 +172,7 @@ export default {
             if ( !scaleList ) {
                 return;
             }
-            scaleList.querySelector( `[data-value="${this.selectedScale}"]`)?.scrollIntoView?.({
+            scaleList.querySelector( `[data-name="${this.scaleName}"]`)?.scrollIntoView?.({
                 behavior : "smooth",
                 block    : "center",
                 inline   : "nearest"

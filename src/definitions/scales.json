@@ -55,7 +55,7 @@
     },
     "hindu": {
         "intervals": [0, 2, 4, 5, 7, 8, 10],
-        "names": ["aeolian dominant", "mixolydian b6", "major-minor"]
+        "names": ["aeolian dominant", "mixolydian flat 6th", "major-minor"]
     },
     "hirajoshi": {
         "intervals": [0, 2, 3, 7, 8]
@@ -110,7 +110,7 @@
     },
     "neapolitan minor": {
         "intervals": [0, 1, 3, 5, 7, 8, 11],
-        "names": ["harmonic minor b2, phrygian major 7"]
+        "names": ["harmonic minor flat 2nd", "phrygian major 7"]
     },
     "oriental": {
         "intervals": [0, 1, 4, 5, 6, 9, 10],
@@ -149,7 +149,7 @@
     },
     "super locrian diminished": {
         "intervals": [0, 1, 3, 4, 6, 8, 9],
-        "names": ["super locrian bb7", "ultra locrian"]
+        "names": ["super locrian double flat 7th", "ultra locrian"]
     },
     "romanian": {
         "intervals": [0, 2, 3, 6, 7, 9, 10],
@@ -157,7 +157,7 @@
     },
     "romanian major": {
         "intervals": [0, 1, 4, 6, 7, 9, 10],
-        "names": ["lydian dominant b2"]
+        "names": ["lydian dominant flat 2nd"]
     },
     "whole tone": {
         "intervals": [0, 2, 4, 6, 8, 10]

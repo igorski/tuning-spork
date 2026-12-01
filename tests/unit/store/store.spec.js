@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { APP_MODES, VIEW_OPTIONS } from "@/definitions/types";
 import store, { createState } from "@/store";
 
-const { getters } = store;
+const { getters, mutations } = store;
 
 describe( "Vuex store", () => {
     describe( "getters", () => {
@@ -38,6 +38,52 @@ describe( "Vuex store", () => {
                     getters.viewOption( createState({ appMode: APP_MODES.NAME_MY_CHORD, viewOption: VIEW_OPTIONS.DEGREES }))
                 ).toEqual( VIEW_OPTIONS.NOTES );
             });
+        });
+
+        it( "should be able to translate a scale's note intervals to notes corresponding to the selected key", () => {
+            const state = createState({ scaleId: "minor", key: "C" });
+
+            expect( getters.availableScaleNotes( state )).toEqual([
+                "C", "D", "D#", "F", "G", "G#", "A#"
+            ]);
+        });
+
+        it( "should be able to format the chosen key and scale using the scale name instead of id", () => {
+            const state = createState({ scaleId: "minor", key: "C", scaleName: "aeolian" });
+
+            expect( getters.scaleName( state )).toEqual( "C Aeolian" );
+        });
+
+        describe( "when retrieving the alternate names for a scale", () => {
+            it( "should be able to retrieve a formatted version of the names provided in the names list", () => {
+                const state = createState({ scaleId: "blues major", scaleName: "blues major" });
+                
+                expect( getters.scaleAltNames( state )).toEqual( "Ritusen / Scottish Pentatonic" );
+            });
+
+            it( "should be able to retrieve a formatted version of the other names when the selected name is one of the alternate names", () => {
+                const state = createState({ scaleId: "blues major", scaleName: "ritusen" });
+                
+                expect( getters.scaleAltNames( state )).toEqual( "Blues Major / Scottish Pentatonic" );
+            });
+        });
+    });
+
+    describe( "mutations", () => {
+        it( "should be able to set the selected scale by its identifying key", () => {
+            const state = createState({ scaleId: "major" });
+
+            mutations.setScaleId( state, "minor" );
+
+            expect( state.scaleId ).toEqual( "minor" );
+        });
+
+        it( "should be able to set the selected scale by one of its names", () => {
+            const state = createState({ scaleName: "major" });
+
+            mutations.setScaleName( state, "ionian" );
+
+            expect( state.scaleName ).toEqual( "ionian" );
         });
     });
 });

@@ -1,7 +1,7 @@
 /**
  * The MIT License (MIT)
  *
- * Copyright (c) 2019-2025 Igor Zinken - https://www.igorski.nl
+ * Copyright (c) 2019-2026 Igor Zinken - https://www.igorski.nl
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
@@ -62,8 +62,9 @@ export const createState = ( partialState = {}) => ({
     scales: Scales,
     instrumentType: INSTRUMENT_TYPES.GUITAR,
     tuning: standardTuningForInstrument( "guitar", 6 ), // start as six string
-    key: "E",                       // none more guitar friendly
-    scale: Object.keys( Scales ).find( name => name.includes( "major" )),
+    key: "E", // none more guitar friendly
+    scaleId: "major", // is key of entry in Scales map
+    scaleName: "major", // equals scaleId for scales with unique names or is one of the entries in the names list
     viewOption: VIEW_OPTIONS.FRETS,
     fretAmount: 13,
     startFret: 0,
@@ -107,7 +108,7 @@ export default {
         availableScaleNotes( state ) {
             // get all notes for the chosen scale in the chosen key
             const notes = [];
-            const scale = Scales[ state.scale ];
+            const scale = Scales[ state.scaleId ];
             const rootNoteIndex = state.notes.indexOf( state.key );
             scale.intervals.forEach( semitone => {
                 notes.push( state.notes[( rootNoteIndex + semitone ) % state.notes.length ]);
@@ -115,7 +116,7 @@ export default {
             return notes;
         },
         availableScaleChords( state, getters ) {
-            const { intervals } = Scales[ state.scale ];
+            const { intervals } = Scales[ state.scaleId ];
             const out = [];
 
             // compare for each available note in the scale
@@ -152,14 +153,16 @@ export default {
             return out;
         },
         scaleName( state ) {
-            return `${state.key} ${ucFirst( state.scale )}`;
+            return `${state.key} ${ucFirst( state.scaleName )}`;
         },
         scaleAltNames( state ) {
-            const scale = Scales[ state.scale ];
+            const scale = Scales[ state.scaleId ];
             if ( !Array.isArray( scale.names )) {
                 return null;
             }
-            return scale.names.map( ucFirst ).join( " / " );
+            return [ state.scaleId, ...scale.names ]
+                .filter( name => name !== state.scaleName )
+                .map( ucFirst ).join( " / " );
         },
         viewOption( state ) {
             const option = state.viewOption;
@@ -183,8 +186,11 @@ export default {
         setKey( state, key ) {
             state.key = key;
         },
-        setScale( state, scale ) {
-            state.scale = scale;
+        setScaleId( state, scaleId ) {
+            state.scaleId = scaleId;
+        },
+        setScaleName( state, name ) {
+            state.scaleName = name;
         },
         tuneString( state, { index, note }) {
             state.tuning.strings[ index ] = note;
