@@ -27,6 +27,7 @@
             type="button"
             class="close-button"
             @click="$emit('close')"
+            data-event-tuner-closed
         >&#x2715;</button>
         <div class="content">
             <p>
@@ -53,6 +54,7 @@
                 type="button"
                 class="button"
                 @click="toggleListen( !listening )"
+                data-event-tuner-listen-toggled
             >{{ listening ? 'Stop' : 'Listen' }}</button>
         </div>
     </div>

@@ -1,7 +1,7 @@
 /**
  * The MIT License (MIT)
  *
- * Copyright (c) 2019-2025 Igor Zinken - https://www.igorski.nl
+ * Copyright (c) 2019-2026 Igor Zinken - https://www.igorski.nl
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
@@ -33,12 +33,14 @@
                     class="menu-button"
                     :class="{ 'menu-button--active': isScaleViewer }"
                     @click="scaleViewerClick()"
+                    data-page-scale-viewer
                 >Scale viewer</button>
                 <button
                     type="button"
                     class="menu-button"
                     :class="{ 'menu-button--active': isNameMyChord }"
                     @click="nameMyChordClick()"
+                    data-page-name-my-chord
                 >Name my chord!</button>
             </div>
         </nav>
