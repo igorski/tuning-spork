@@ -130,11 +130,8 @@ export default {
         }
 
         &-toggle {
-            position: absolute;
             display: none;
             cursor: pointer;
-            top: 0;
-            left: 0;
             width: variables.$toggle-width;
             height: variables.$menu-height;
             background-color: variables.$color-3;
@@ -143,10 +140,6 @@ export default {
             span {
                 position: absolute;
                 font-size: variables.$spacing-large;
-                top: 50%;
-                left: 50%;
-                margin-top: -(variables.$spacing-medium * 1.5);
-                margin-left: -(variables.$spacing-medium);
             }
         }
 
@@ -177,12 +170,19 @@ export default {
             left: 0;
 
             &-toggle {
-                display: block;
+                display: flex;
+                align-items: center;
+                justify-content: center;
             }
         }
     }
 
     @include mixins.mobile() {
+        background-image: url( "./img/icons/apple-touch-icon-120x120.png" );
+        background-repeat: no-repeat;
+        background-position: 50% 12px;
+        background-size: 44px;
+    
         &.expanded {
             height: 100%;
 

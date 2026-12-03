@@ -88,6 +88,12 @@
         background-color: variables.$color-3;
         color: variables.$color-1;
     }
+
+    &:disabled {
+        cursor: unset;
+        background-color: variables.$color-5;
+        color: variables.$color-text;
+    }
 }
 
 @mixin roundButton() {
@@ -120,7 +126,6 @@
         transform: translate(-50%, -50%);
         border-radius: variables.$spacing-medium;
         border: 2px solid #000;
-        padding: variables.$spacing-medium;
     }
 
     .close-button {

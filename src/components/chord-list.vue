@@ -156,6 +156,7 @@ export default {
 @use "@/styles/_variables";
 
 .chord-types {
+    display: flex;
     border: none;
     padding: 0 0 variables.$spacing-small;
     margin: 0;

@@ -203,6 +203,11 @@ export default {
 
     &__option {
         @include ui.formField();
+
+        @include mixins.mobile() {
+            justify-content: space-between;
+            padding: 0;
+        }
     }
 
     &__select {

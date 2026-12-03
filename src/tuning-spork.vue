@@ -1,7 +1,7 @@
 /**
  * The MIT License (MIT)
  *
- * Copyright (c) 2019-2022 Igor Zinken - https://www.igorski.nl
+ * Copyright (c) 2019-2026 Igor Zinken - https://www.igorski.nl
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
@@ -29,13 +29,14 @@
                 <button
                     type="button"
                     class="tuning-spork__configuration-toggle"
+                    :disabled="!isScaleViewer"
                     @click="setScaleSelectorOpened( !scaleSelectorOpened )"
                 >Select scale</button>
                 <button
                     type="button"
                     class="tuning-spork__configuration-toggle"
                     @click="setConfigurationOpened( !configurationOpened )"
-                >Configure instrument</button>
+                >Instrument setup</button>
             </div>
             <div class="tuning-spork__wrapper">
                 <div class="tuning-spork__container">
@@ -150,15 +151,6 @@ export default {
         }
     }
 
-    &__configuration-buttons {
-        display: flex;
-        margin: 0 variables.$spacing-large variables.$spacing-medium;
-
-        @include mixins.large() {
-            display: none;
-        }
-    }
-
     &__wrapper {
         // max-width: variables.$app-width;
         height: 100%;
@@ -212,15 +204,28 @@ export default {
     &__configuration {
         @include mixins.hiddenOnMobile();
 
-        &-toggle {
-            display: none; // mobile view only
+        &-buttons {
+            display: none; // mobile only
         }
 
         @include mixins.mobile() {
+            &.expanded {
+                padding: 0;
+            }
+            
+            &-buttons {
+                display: flex;
+            }
             &-toggle {
                 @include mixins.button();
-                display: inline-block;
-                margin: variables.$spacing-medium auto 0;
+                padding: variables.$spacing-medium;
+                flex: 0.5;
+                border-radius: 0;
+                margin: 0 auto;
+
+                &:first-of-type {
+                    border-right: 3px solid variables.$color-1;
+                }
             }
         }
     }
