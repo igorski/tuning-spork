@@ -105,6 +105,21 @@ export default {
             const currentStringAmount = state.tuning.strings.length;
             return getTunings( state ).filter( tuning => tuning.strings.length === currentStringAmount );
         },
+        availableScales( state ) {
+            // every scale that is known under multiple names
+            // is duplicated under each alternate name
+            // this makes it easier to search for specific entries
+            let internalValueId = -1;
+            return Object.entries( state.scales ).reduce(( acc, [ value, data ]) => {
+                if ( Array.isArray( data.names )) {
+                    for( const name of data.names ) {
+                        acc.push({ text: ucFirst( name ), value: ++internalValueId, name, id: value });
+                    }
+                }
+                acc.push({ text: ucFirst( value ), value: ++internalValueId, name: value, id: value });
+                return acc;
+            }, []).sort(( a, b ) => a.text > b.text ? 1 : -1 );
+        },
         availableScaleNotes( state ) {
             // get all notes for the chosen scale in the chosen key
             const notes = [];

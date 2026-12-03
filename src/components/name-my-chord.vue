@@ -1,7 +1,7 @@
 /**
  * The MIT License (MIT)
  *
- * Copyright (c) 2019-2022 Igor Zinken - https://www.igorski.nl
+ * Copyright (c) 2019-2026 Igor Zinken - https://www.igorski.nl
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
@@ -78,6 +78,7 @@ import { getChordByIntervals } from "@/utils/chord-util";
 import {
     getCompatibleScalesForIntervals, getCompatibleScalesForNotes, intervalsToNotes
 } from "@/utils/interval-util";
+import { navigateToScale } from "@/utils/navigation-util";
 
 export default {
     data: () => ({
@@ -111,9 +112,6 @@ export default {
     methods: {
         ...mapMutations([
             "setAppMode",
-            "setKey",
-            "setScaleId",
-            "setScaleName",
         ]),
         calculateChord() {
             // chord fingering changed, try to retrieve whether the chord fingering represents a known chord
@@ -205,9 +203,7 @@ export default {
         },
         showScale( key, scale ) {
             this.setAppMode( 0 );
-            this.setKey( key );
-            this.setScaleId( scale );
-            this.setScaleName( scale );
+            navigateToScale( scale, key );
         },
     }
 };

@@ -32,14 +32,12 @@
             <model-select
                 v-model="selectedKey"
                 :options="availableNotes"
-                :is-disabled="!enabled"
                 class="scale-selector__select small-list"
             />
         </div>
         <model-select
             :options="availableScales"
             :dropdown-should-open="false"
-            :is-disabled="!enabled"
             class="scale-selector__select search-only"
             placeholder="Find scale by name"
             @update:modelValue="handleScaleSearch( $event )"
@@ -73,7 +71,7 @@
 import { mapState, mapGetters, mapMutations } from "vuex";
 import { ModelSelect } from "vue-search-select";
 import { mapSelectOptions } from "@/utils/select-util";
-import { ucFirst } from '@/utils/string-util';
+import { initNavigation, navigateToScale } from "@/utils/navigation-util";
 
 export default {
     emits: [ "close" ],
@@ -92,31 +90,13 @@ export default {
             "notes",
             "scaleId",
             "scaleName",
-            "scales",
         ]),
         ...mapGetters([
+            "availableScales",
             "isMobile",
         ]),
         availableNotes() {
             return mapSelectOptions( this.notes );
-        },
-        availableScales() {
-            if ( !this.enabled ) {
-                return [];
-            }
-            // every scale that is known under multiple names
-            // is duplicated under each alternate name
-            // this makes it easier to search for specific entries
-            let internalValueId = -1;
-            return Object.entries( this.scales ).reduce(( acc, [ value, data ]) => {
-                if ( Array.isArray( data.names )) {
-                    for( const name of data.names ) {
-                        acc.push({ text: ucFirst( name ), value: ++internalValueId, name, id: value });
-                    }
-                }
-                acc.push({ text: ucFirst( value ), value: ++internalValueId, name: value, id: value });
-                return acc;
-            }, []).sort(( a, b ) => a.text > b.text ? 1 : -1 );
         },
         selectedScale: {
             get() {
@@ -124,8 +104,7 @@ export default {
             },
             set( internalValueId ) {
                 const scale = this.availableScales.find(({ value }) => value === internalValueId );
-                this.setScaleId( scale.id );
-                this.setScaleName( scale.name );
+                navigateToScale( scale.name, this.key );
             }
         },
         selectedKey: {
@@ -133,7 +112,7 @@ export default {
                 return this.key;
             },
             set( value ) {
-                this.setKey( value );
+                navigateToScale( this.scaleName, value );
             }
         },
     },
@@ -153,11 +132,11 @@ export default {
             }
         }
     },
+    created() {
+        initNavigation( this.$store );
+    },
     methods: {
         ...mapMutations([
-            "setKey",
-            "setScaleId",
-            "setScaleName",
             "setScaleSelectorOpened",
         ]),
         handleClose() {
@@ -177,7 +156,7 @@ export default {
                 block    : "center",
                 inline   : "nearest"
             });
-        }
+        },
     }
 };
 </script>
