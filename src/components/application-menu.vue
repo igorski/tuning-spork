@@ -178,7 +178,7 @@ export default {
     }
 
     @include mixins.mobile() {
-        background-image: url( "./img/icons/apple-touch-icon-120x120.png" );
+        background-image: url( "@@/img/icons/apple-touch-icon-120x120.png" );
         background-repeat: no-repeat;
         background-position: 50% 12px;
         background-size: 44px;

@@ -1,6 +1,8 @@
-import { defineConfig } from "vite";
+import { defineConfig, normalizePath } from "vite";
 import vue from "@vitejs/plugin-vue";
 import path from "path";
+
+const dirPublic = normalizePath( path.resolve( import.meta.dirname, "public" ));
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -14,6 +16,7 @@ export default defineConfig({
     resolve: {
         alias: {
             "@": path.resolve( import.meta.dirname, "./src" ),
+            "@@": path.resolve( import.meta.dirname, `${dirPublic}/` ),
         },
     },
 });
