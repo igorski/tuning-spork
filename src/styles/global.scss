@@ -3,11 +3,11 @@
 @use "@/styles/_typography";
 @use "@/styles/layout";
 
-#app {
-    display: initial;
-}
-
 .ui.search.selection.dropdown {
+    &.truncate .text {
+        @include mixins.truncate();
+    }
+
     &.search-only {
         .icon.dropdown {
             display: none;

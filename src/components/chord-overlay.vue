@@ -1,7 +1,7 @@
 /**
  * The MIT License (MIT)
  *
- * Copyright (c) 2019-2022 Igor Zinken - https://www.igorski.nl
+ * Copyright (c) 2019-2026 Igor Zinken - https://www.igorski.nl
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
@@ -23,10 +23,15 @@
 <template>
     <div class="chord-overlay">
         <h2 class="chord-name">{{ chord.name }}</h2>
-        <div class="close-button"
-             @click="closeOverlay()"
-        >&#x2715;</div>
-        <template v-if="shapes.length">
+        <button
+            class="close-button"
+            type="button"
+            title="Close"
+            @click="closeOverlay()"
+        >&#x2715;</button>
+        <div
+            v-if="shapes.length"
+        >
             <chord-shape
                 v-for="(shape, index) in sortedShapes"
                 :key="`shape${index}`"
@@ -36,7 +41,7 @@
                 :visible-frets="visibleFrets"
                 class="chord-shape"
             />
-        </template>
+        </div>
         <p v-else
            class="description"
         >
@@ -266,7 +271,7 @@ export default {
     position: fixed;
     background-color: rgba(255,255,255,.9);
     color: variables.$color-5;
-    z-index: variables.$z-index-overlay;
+    z-index: variables.$z-index-chords;
     text-align: center;
 }
 
@@ -311,21 +316,19 @@ export default {
         width: 100%;
         height: 100%;
         padding: 0 variables.$spacing-medium;
+        overflow-y: auto;
         @include mixins.boxSize();
     }
 
     .chord-shape {
         margin-right: variables.$spacing-large;
-
-        &:nth-child(n+4) {
-            margin-top: variables.$spacing-large;
-        }
     }
 
     .close-button {
+        @include mixins.ghostButton();
         display: block;
         position: absolute;
-        top: variables.$spacing-medium;
+        top: variables.$spacing-large;
         right: variables.$spacing-medium;
     }
 }

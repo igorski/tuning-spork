@@ -23,60 +23,50 @@
 <template>
     <div
         class="instrument-selector"
-        :class="{ 'instrument-selector--collapsed': collapsed }"
     >
-        <button
-            type="button"
-            class="instrument-selector__collapse-button"
-            @click="collapsed = !collapsed"
-        >{{ collapsed ? 'expand' : 'collapse' }}</button>
         <button
             type="button"
             class="instrument-selector__close-button"
             @click="setConfigurationOpened( false )"
         >&#x2715;</button>
-        <tuner-window v-if="tunerOpened" @close="tunerOpened = false" />
-        <template v-if="!collapsed">
-            <h2 class="instrument-selector__title">{{ instrumentName }}</h2>
-            <div class="instrument-selector__option">
-                <label>Instrument</label>
-                <model-select
-                    :options="availableInstruments"
-                    v-model="selectedInstrumentType"
-                    class="instrument-selector__select medium-list"
-                />
-            </div>
-            <div v-if="availableStringAmountsForCurrentInstrument.length > 1" class="instrument-selector__option">
-                <label>Amount of strings</label>
-                <model-select
-                    :options="availableStringAmounts"
-                    v-model="selectedStringAmount"
-                    class="instrument-selector__select small-list"
-                />
-            </div>
-            <div v-if="availableTunings.length > 1" class="instrument-selector__option">
-                <label>Tuning</label>
-                <model-select
-                    :options="availableTunings"
-                    v-model="selectedTuning"
-                    class="instrument-selector__select large-list"
-                />
-            </div>
-            <button
-                v-tooltip="'Instrument tuner'"
-                type="button"
-                class="instrument-selector__tuner-button"
-                @click="openTuner()"
-                data-page-tuner
-            >
-                <img src="@/assets/icons/tuning-fork.svg" />
-            </button>
-        </template>
+        <h2 class="instrument-selector__title">{{ instrumentName }}</h2>
+        <div class="instrument-selector__option">
+            <label>Instrument</label>
+            <model-select
+                :options="availableInstruments"
+                v-model="selectedInstrumentType"
+                class="instrument-selector__select medium-list"
+            />
+        </div>
+        <div v-if="availableStringAmountsForCurrentInstrument.length > 1" class="instrument-selector__option">
+            <label># of strings</label>
+            <model-select
+                :options="availableStringAmounts"
+                v-model="selectedStringAmount"
+                class="instrument-selector__select small-list"
+            />
+        </div>
+        <div v-if="availableTunings.length > 1" class="instrument-selector__option">
+            <label>Tuning</label>
+            <model-select
+                :options="availableTunings"
+                v-model="selectedTuning"
+                class="instrument-selector__select large-list"
+            />
+        </div>
+        <button
+            v-tooltip="'Instrument tuner'"
+            type="button"
+            class="instrument-selector__tuner-button"
+            @click="openTuner()"
+            data-page-tuner
+        >
+            <img src="@/assets/icons/tuning-fork.svg" />
+        </button>
     </div>
 </template>
 
 <script>
-import { defineAsyncComponent } from "vue";
 import { mapState, mapGetters, mapMutations } from "vuex";
 import { ModelSelect } from "vue-search-select";
 import { INSTRUMENT_TYPES } from "@/definitions/types";
@@ -84,16 +74,10 @@ import { initAudioContext } from "@/utils/audio-util";
 import { mapSelectOptions } from "@/utils/select-util";
 
 export default {
+    emits: [ "open-tuner" ],
     components: {
         ModelSelect,
-        TunerWindow: defineAsyncComponent({
-            loader: () => import( "@/components/tuner-window.vue" ),
-        }),
     },
-    data: () => ({
-        tunerOpened: false,
-        collapsed: false
-    }),
     computed: {
         ...mapState([
             "instrumentType",
@@ -149,8 +133,8 @@ export default {
         ]),
         openTuner() {
             initAudioContext();
-            this.tunerOpened = true;
-        }
+            this.$emit( "open-tuner" );
+        },
     },
 };
 </script>
@@ -170,20 +154,11 @@ export default {
     @include mixins.noSelect();
 
     @include mixins.large() {
-        margin: 0 variables.$spacing-medium variables.$spacing-medium 0;
+        margin: 0 0 variables.$spacing-medium 0;
     }
 
-    &--collapsed {
-        overflow: hidden;
-    }
-
-    &__collapse-button {
-        @include mixins.roundButton();
-        position: absolute;
-        top: variables.$spacing-medium;
-        right: variables.$spacing-medium;
-
-        @include mixins.mobile() {
+    @include mixins.tight() {
+        &__title {
             display: none;
         }
     }
@@ -229,7 +204,10 @@ export default {
         }
 
         &:hover {
-            background-color: variables.$color-3;
+            background-color: variables.$color-1;
+            img {
+                filter: brightness(0) invert(1);
+            }
         }
 
         img {
