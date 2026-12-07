@@ -1,7 +1,7 @@
 /**
  * The MIT License (MIT)
  *
- * Copyright (c) 2021-2022 Igor Zinken - https://www.igorski.nl
+ * Copyright (c) 2021-2026 Igor Zinken - https://www.igorski.nl
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
@@ -26,35 +26,42 @@
         <button
             type="button"
             class="close-button"
-            @click="$emit('close')"
+            @click="close()"
             data-event-tuner-closed
         >&#x2715;</button>
         <div class="content">
             <p>
-                To tune your instrument, first select an audio input (such as
-                your device's microphone) below:
+                Step 1: select an audio input<br />(such as your device's microphone):
             </p>
-            <model-select
-                v-model="selectedInput"
-                :options="availableInputs"
-                :disabled="!inputs.length"
-            />
+            <div class="tuner__input-selection">
+                <model-select
+                    v-model="selectedInput"
+                    :options="availableInputs"
+                    :disabled="!inputs.length"
+                    class="truncate"
+                />
+            </div>
             <div class="tuner__ui">
                 <div class="tuner__pitch__note">{{ note }}{{ octave }}</div>
                 <div class="tuner__pitch">
                     <div
-                        v-tooltip="'Pitch accuracy indicator. Green is in tune, red is out of tune.'"
+                        v-tooltip="'Pitch accuracy indicator. Green indicates note is in tune.'"
                         class="tuner__pitch__pointer"
                         :style="{ left: pointer.pos }"
                         :class="pointer.class"
                     ></div>
+                    <div class="tuner__decoration"></div>
                 </div>
             </div>
+            <p>
+                Step 2: activate the input and start tuning
+            </p>
             <button
                 type="button"
                 class="button"
                 @click="toggleListen( !listening )"
                 data-event-tuner-listen-toggled
+                :disabled="!inputSelected"
             >{{ listening ? 'Stop' : 'Listen' }}</button>
         </div>
     </div>
@@ -64,7 +71,9 @@
 import { ModelSelect } from "vue-search-select";
 import { getAudioContext, createPitchAnalyser } from "@/utils/audio-util";
 import { detectPitch, getPitchByFrequency } from "@/utils/pitch-util";
+import { store, retrieve } from "@/utils/storage-util";
 
+const STORED_INPUT = -1;
 const THRESHOLD = 5; // threshold in cents a note can be sharp/flat but considered "in tune"
 
 export default {
@@ -74,7 +83,7 @@ export default {
     },
     data: () => ({
         inputs: [],
-        selectedInput: "0",
+        selectedInput: retrieve( STORED_INPUT, "-1" ),
         note: "",
         octave: 0,
         listening: false,
@@ -88,8 +97,23 @@ export default {
             return this.inputs
                 .map(( input, index ) => ({ text: input.label, value : index.toString() }));
         },
+        inputSelected() {
+            return this.availableInputs.length > 0 && this.selectedInput >= 0;
+        },
+    },
+    watch: {
+        selectedInput( value ) {
+            store( STORED_INPUT, value );
+        },
     },
     async created() {
+        this.keyHandler = ( e ) => {
+            if ( e.key === "Escape" ) {
+                this.close();
+            }
+        };
+        window.addEventListener( "keyup", this.keyHandler );
+
         try {
             // by requesting getUserMedia we trigger permission window
             await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
@@ -102,6 +126,7 @@ export default {
     },
     beforeUnmount() {
         this.unlisten();
+        window.removeEventListener( "keyup", this.keyHandler );
     },
     methods: {
         async toggleListen( enabled ) {
@@ -147,6 +172,9 @@ export default {
         handleError( error ) {
             console.error( error );
         },
+        close() {
+            this.$emit( "close" );
+        },
     },
 };
 </script>
@@ -158,15 +186,20 @@ export default {
 @use "sass:math";
 
 .tuner {
-    @include mixins.overlay( 400px, 360px );
+    @include mixins.overlay( 380px, 390px );
 
     & {
         text-align: center;
     }
 
     &__title {
-        margin: 0;
+        margin: variables.$spacing-medium 0 0;
         color: #fff;
+    }
+
+    &__input-selection {
+        width: 260px;
+        margin: 0 auto;
     }
 
     .content {
@@ -178,7 +211,12 @@ export default {
     }
 
     &__ui {
-        padding: variables.$spacing-large 0;
+        width: fit-content;
+        padding: variables.$spacing-medium variables.$spacing-large;
+        background-color: variables.$color-1;
+        border: 2px solid variables.$color-3;
+        border-radius: 7px;
+        margin: variables.$spacing-medium auto;
     }
 
     &__pitch {
@@ -188,28 +226,69 @@ export default {
         background-color: #666;
         margin: variables.$spacing-medium auto;
 
+        &:before,
+        &:after {
+            position: absolute;
+            content: "";
+            width: 2px;
+            height: 16px;
+            top: -8px;
+            background-color: #666;
+        }
+
+        &:before {
+            left: 0;
+        }
+
+        &:after {
+            right: 0;
+        }
+
         &__note {
             font-size: 200%;
             font-weight: bold;
         }
 
         &__pointer {
-            $pointerSize: variables.$spacing-large;
+            $pointerSize: variables.$spacing-medium;
+            $borderSize: 3px;
             position: absolute;
             width: $pointerSize;
             height: $pointerSize;
             bottom: -(math.div($pointerSize, 2));
-            margin-left: -(math.div($pointerSize, 2));
+            margin-left: -(math.div($pointerSize, 2) + math.round(math.div($borderSize, 2)));
             border-radius: 50%;
             transition: left 250ms;
 
             &.off {
-                background-color: red;
+                background-color: #FF6600;
             }
 
             &.tuned {
-                background-color: green;
+                background-color: #00FF00;
             }
+        }
+    }
+
+    &__decoration {
+        position: absolute;
+        width: 100%;
+        top: -40px;
+
+        &:before,
+        &:after {
+            position: absolute;
+            top: 0;
+        }
+
+        &:before {
+            content: "b";
+            left: -3px;
+        }
+
+        &:after {
+            content: "#";
+            right: -3px;
         }
     }
 }
