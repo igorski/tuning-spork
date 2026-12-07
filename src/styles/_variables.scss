@@ -13,10 +13,11 @@ $spacing-large: 28px;
 $spacing-xlarge: 56px;
 
 // components
-$menu-height: 70px;
+$header-height: 70px; // both on desktop and mobile
 $toggle-width: 55px;
 $scale-selector-width: 325px;
 $configuration-height: 166px; // on ideal screen
+$mobile-configuration-height: 45px;
 
 $ideal-width: #{$app-width + $scale-selector-width};
 $app-ideal-top-margin: $spacing-medium;

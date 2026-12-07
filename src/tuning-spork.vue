@@ -41,14 +41,11 @@
             <div class="tuning-spork__wrapper">
                 <div class="tuning-spork__container">
                     <!-- scale configuration interface -->
-                    <div class="tuning-spork__scale-selector">
-                        <scale-selector
-                            :enabled="isScaleViewer"
-                            class="tuning-spork__aside"
-                            :class="{ expanded: scaleSelectorOpened }"
-                            @close="setScaleSelectorOpened( false )"
-                        />
-                    </div>
+                    <scale-selector
+                        :enabled="isScaleViewer"
+                        :class="{ expanded: scaleSelectorOpened }"
+                        @close="setScaleSelectorOpened( false )"
+                    />
                     <div class="tuning-spork__main">
                         <!-- instrument configuration -->
                         <div
@@ -220,8 +217,12 @@ export default {
     }
 
     &__main {
+        @include mixins.splitContentContainer();
         @include mixins.lessThanIdeal() {
             width: 100%;
+        }
+        @include mixins.mobile() {
+           height: calc( 100vh - #{variables.$header-height + variables.$mobile-configuration-height });
         }
     }
 
@@ -239,7 +240,9 @@ export default {
             
             &-buttons {
                 display: flex;
+                height: variables.$mobile-configuration-height;
             }
+
             &-toggle {
                 @include mixins.button();
                 padding: variables.$spacing-medium;

@@ -273,7 +273,6 @@ export default {
     color: variables.$color-5;
     z-index: variables.$z-index-chords;
     text-align: center;
-    @include mixins.noEvents();
 }
 
 .chord-name {

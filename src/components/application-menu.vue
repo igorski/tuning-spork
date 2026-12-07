@@ -96,7 +96,7 @@ export default {
 
 .header {
     width: 100%;
-    height: variables.$menu-height;
+    height: variables.$header-height;
     background-color: variables.$color-5;
     
     @include mixins.ideal() {
@@ -117,7 +117,7 @@ export default {
     }
 
     &__menu {
-        height: variables.$menu-height;
+        height: variables.$header-height;
 
         @include mixins.ideal() {
             max-width: variables.$ideal-width;
@@ -127,7 +127,7 @@ export default {
             display: none;
             cursor: pointer;
             width: variables.$toggle-width;
-            height: variables.$menu-height;
+            height: variables.$header-height;
             background-color: variables.$color-3;
             color: variables.$color-1;
 
@@ -150,7 +150,7 @@ export default {
 
             @include mixins.mobile() {
                 position: absolute;
-                top: variables.$menu-height;
+                top: variables.$header-height;
                 display: none;
             }
         }

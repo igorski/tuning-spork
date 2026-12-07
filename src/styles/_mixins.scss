@@ -168,17 +168,37 @@
 }
 
 @mixin scrollablePanel( $additionalPadding: 0 ) {
-    $padding: #{variables.$menu-height + $additionalPadding};
+    $padding: #{variables.$header-height + $additionalPadding};
     height: 100vh;
     overflow-y: auto;
     box-sizing: border-box;
+    @include styledScrollbars();
 
     @include large() {
-        $padding: #{variables.$menu-height + variables.$app-ideal-top-margin + $additionalPadding};
+        $padding: #{variables.$header-height + variables.$app-ideal-top-margin + $additionalPadding};
         height: calc(100vh - #{$padding});
+    }
 
+    @include mobile() {
+        $mobilePadding: #{variables.$header-height + $additionalPadding}; // there's no footer on mobile
+        height: calc(100vh - #{$mobilePadding});
+    }
+}
+
+@mixin splitContentContainer() {
+    display: flex;
+    flex-direction: column;
+    height: calc( 100vh - variables.$header-height );
+
+    @include ideal() {
+        height: calc( 100vh - #{variables.$header-height + variables.$app-ideal-top-margin});
+    }
+}
+
+@mixin styledScrollbars() {
+    @include large() {
         &::-webkit-scrollbar {
-            width: 12px;
+                width: 12px;
         }
 
         &::-webkit-scrollbar-corner {
@@ -197,14 +217,9 @@
             background-color: variables.$color-2;
         }
     }
-
-    @include mobile() {
-        $mobilePadding: #{variables.$menu-height + $additionalPadding}; // there's no footer on mobile
-        height: calc(100vh - #{$mobilePadding});
-    }
 }
 
-@mixin hiddenOnMobile() {
+@mixin hiddenOnMobile( $belowMenu: true ) {
     .close-button {
         display: none; // mobile view only
     }
@@ -214,8 +229,11 @@
 
         &.expanded {
             @include overlay( variables.$mobile-width, variables.$mobile-width, false );
-            margin-top: #{variables.$menu-height};
-            display: block;
+            display: flex;
+
+            @if ( $belowMenu ) {
+                top: variables.$header-height;
+            }
 
             .close-button {
                 display: block;

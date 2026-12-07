@@ -21,24 +21,24 @@
  * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 <template>
-    <div class="scale-selector">
+    <div class="tuning-spork__scale-selector">
         <button
             type="button"
             class="close-button secondary"
             @click="handleClose()"
         >&#x2715;</button>
-        <div class="scale-selector__option scale-selector__key-select">
+        <div class="tuning-spork__scale-selector__option tuning-spork__scale-selector__key-select">
             <label>Key / <span class="root-note">root note</span></label>
             <model-select
                 v-model="selectedKey"
                 :options="availableNotes"
-                class="scale-selector__select small-list"
+                class="tuning-spork__scale-selector__select small-list"
             />
         </div>
         <model-select
             :options="availableScales"
             :dropdown-should-open="false"
-            class="scale-selector__select search-only"
+            class="tuning-spork__scale-selector__select scale-select search-only"
             placeholder="Find scale by name"
             @update:modelValue="handleScaleSearch( $event )"
         />
@@ -162,26 +162,28 @@ export default {
 @use "@/styles/_variables";
 @use "@/styles/ui";
 
-$search-ui-height: 68px;
-
-.scale-selector {
+.tuning-spork__scale-selector {
     @include mixins.boxSize();
     @include mixins.noSelect();
-    background-color: variables.$color-5;
-    padding: 0 variables.$spacing-large variables.$spacing-large;
- 
+    @include mixins.splitContentContainer();
     @include mixins.large() {
         min-width: variables.$scale-selector-width;
         max-width: variables.$scale-selector-width;
     }
 
+    @include mixins.hiddenOnMobile( false );
     @include mixins.mobile() {
+        padding-top: variables.$spacing-medium !important;
+
         &__key-select {
             display: initial !important;
         }
     }
 
-    @include mixins.hiddenOnMobile();
+    & {
+        padding: 0 variables.$spacing-large variables.$spacing-large;
+        background-color: variables.$color-5;
+    }
 
     &__option {
         @include ui.formField();
@@ -199,6 +201,10 @@ $search-ui-height: 68px;
         &.search-only {
             margin: variables.$spacing-small 0;
         }
+
+        &.scale-select {
+            flex: none;
+        }
     }
 
     .root-note {
@@ -207,19 +213,13 @@ $search-ui-height: 68px;
 }
 
 .scale-list {
-    $defaultHeight: variables.$menu-height + $search-ui-height;
-
-    @include mixins.lessThanIdeal() {
-        @include mixins.scrollablePanel( $defaultHeight );
-    }
-
-    @include mixins.ideal() {
-        @include mixins.scrollablePanel( $defaultHeight + variables.$app-ideal-top-margin );
-    }
+    @include mixins.styledScrollbars();
     
     & {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
         list-style-type: none;
-        margin: variables.$spacing-medium 0;
         padding: 0;
 
         &__entry {
