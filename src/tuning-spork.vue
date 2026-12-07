@@ -55,6 +55,7 @@
                             <button
                                 type="button"
                                 class="close-button"
+                                title="Close"
                                 @click="setConfigurationOpened( false )"
                             >&#x2715;</button>
                             <instrument-selector
@@ -170,13 +171,13 @@ export default {
         @include mixins.boxSize();
     }
 
-    &__app {
+    // &__app {
         
-    }
+    // }
 
-    &__wrapper {
+    // &__wrapper {
         
-    }
+    // }
 
     &__container {
         flex: 1;
@@ -193,25 +194,24 @@ export default {
     }
 
     &__content {
-        flex: 1;
-    }
-
-    &__content {
+        @include mixins.scrollableSectionInsideSplitContentContainer();
+        
         @include mixins.large() {
-            @include mixins.scrollablePanel( variables.$configuration-height );
+            padding-bottom: variables.$spacing-small;
         }
         
+        @include mixins.mobile() {
+            // important to keep scroll for scales w/few chords
+            padding-bottom: #{variables.$spacing-xlarge + variables.$spacing-large};
+        }
+
         & {
             max-width: variables.$app-width;
             width: 100%;
+            overflow-x: hidden;
 
             @include mixins.ideal() {
                 width: 100vw;
-            }
-
-            @include mixins.mobile() {
-                @include mixins.scrollablePanel( 58px ); // 44px (button container) + variables.$spacing-medium
-                overflow-x: hidden;
             }
         }
     }
