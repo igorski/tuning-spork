@@ -26,6 +26,18 @@
     }
 }
 
+@mixin lessThanIdeal {
+    @media (max-width: #{variables.$ideal-width}) {
+        @content;
+    }
+}
+
+@mixin tight {
+    @media (max-width: #{variables.$tight-width}) {
+        @content;
+    }
+}
+
 @mixin noSelect {
   -webkit-touch-callout: none;
     -webkit-user-select: none;
@@ -45,10 +57,11 @@
           box-sizing: border-box;
 }
 
-@mixin textOverflow {
+@mixin truncate {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    width: 100%;
 }
 
 @mixin flex {
@@ -106,7 +119,12 @@
     }
 }
 
-@mixin overlay( $width, $height ) {
+@mixin ghostButton() {
+    border: none;
+    background: none;
+}
+
+@mixin overlay( $width, $height, $center: true ) {
     position: fixed;
     z-index: variables.$z-index-overlay;
     left: 0;
@@ -115,17 +133,19 @@
     height: 100%;
     background-color: variables.$color-5;
     color: variables.$color-text;
-    padding: variables.$spacing-medium;
+    padding: 0 variables.$spacing-medium;
     @include boxSize();
 
-    @media screen and (min-width: $width) and (min-height: $height) {
-        width: $width;
-        height: $height;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        border-radius: variables.$spacing-medium;
-        border: 2px solid #000;
+    @if ( $center ) {
+        @media screen and (min-width: $width) and (min-height: $height) {
+            width: $width;
+            height: $height;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: variables.$spacing-medium;
+            border: 2px solid #000;
+        }
     }
 
     .close-button {
@@ -144,17 +164,17 @@
     right: variables.$spacing-medium;
     border: none;
     background: none;
-    color: variables.$color-2;
+    color: variables.$color-3;
 }
 
 @mixin scrollablePanel( $additionalPadding: 0 ) {
-    $padding: #{variables.$menu-height + variables.$footer-height + $additionalPadding};
-    height: calc(100vh - #{$padding});
+    $padding: #{variables.$menu-height + $additionalPadding};
+    height: 100vh;
     overflow-y: auto;
     box-sizing: border-box;
 
     @include large() {
-        $padding: #{variables.$menu-height + variables.$app-ideal-top-margin + variables.$footer-height + $additionalPadding};
+        $padding: #{variables.$menu-height + variables.$app-ideal-top-margin + $additionalPadding};
         height: calc(100vh - #{$padding});
 
         &::-webkit-scrollbar {
@@ -193,7 +213,7 @@
         display: none;
 
         &.expanded {
-            @include overlay( variables.$mobile-width, variables.$mobile-width );
+            @include overlay( variables.$mobile-width, variables.$mobile-width, false );
             margin-top: #{variables.$menu-height};
             display: block;
 

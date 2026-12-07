@@ -49,35 +49,49 @@
                             @close="setScaleSelectorOpened( false )"
                         />
                     </div>
-                    <div class="tuning-spork__content">
+                    <div class="tuning-spork__main">
                         <!-- instrument configuration -->
-                        <div class="tuning-spork__configuration" :class="{ expanded: configurationOpened }">
+                        <div
+                            class="tuning-spork__configuration"
+                            :class="{ expanded: configurationOpened }"
+                        >
                             <button
                                 type="button"
                                 class="close-button"
                                 @click="setConfigurationOpened( false )"
                             >&#x2715;</button>
-                            <instrument-selector @opened="setConfigurationOpened( $event )"/>
+                            <instrument-selector
+                                @open-tuner="handleTunerOpen()"
+                            />
                         </div>
-                        <!-- instrument fretboard -->
-                        <fretboard-viewer />
-                        <div class="tuning-spork__details">
-                            <!-- compatible chords list -->
-                            <chord-list v-if="isScaleViewer" />
-                            <!-- "name my chord" mode -->
-                            <name-my-chord v-else />
+                        <div class="tuning-spork__content">
+                            <!-- instrument fretboard -->
+                            <fretboard-viewer />
+                            <div class="tuning-spork__details">
+                                <!-- compatible chords list -->
+                                <chord-list v-if="isScaleViewer" />
+                                <!-- "name my chord" mode -->
+                                <name-my-chord v-else />
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <footer class="tuning-spork__footer">
-            <p>This trinket is <a href="https://www.github.com/igorski/tuning-spork" target="_blank">open source</a>. Contributions welcome!</p>
-        </footer>
+        <div
+            v-if="showBlind"
+            class="tuning-spork__blind"
+        >
+            <tuner-window
+                v-if="tunerOpened"
+                @close="tunerOpened = false"
+            />
+        </div>
     </div>
 </template>
 
 <script>
+import { defineAsyncComponent } from "vue";
 import { mapState, mapGetters, mapMutations } from "vuex";
 import ApplicationMenu from "@/components/application-menu.vue";
 import ChordList from "@/components/chord-list.vue";
@@ -99,7 +113,13 @@ export default {
         InstrumentSelector,
         NameMyChord,
         ScaleSelector,
+        TunerWindow: defineAsyncComponent({
+            loader: () => import( "@/components/tuner-window.vue" ),
+        }),
     },
+    data: () => ({
+        tunerOpened: false,
+    }),
     computed: {
         ...mapState([
             "appMode",
@@ -110,6 +130,10 @@ export default {
         ...mapGetters([
             "isScaleViewer",
         ]),
+        showBlind() {
+            // currently only the tuner appears in a modal window
+            return this.tunerOpened;
+        },
     },
     created() {
         // no need to remove the below as we will require it throughout the application lifetime
@@ -123,6 +147,10 @@ export default {
         ]),
         handleResize() {
             this.setWindowSize({ width: window.innerWidth, height: window.innerHeight });
+        },
+        handleTunerOpen() {
+            this.tunerOpened = true;
+            this.setConfigurationOpened( false );
         },
     }
 };
@@ -140,21 +168,17 @@ export default {
 @use "@/styles/_typography";
 
 .tuning-spork {
-    &__app {
+    @include mixins.ideal() {
+        padding-top: variables.$app-ideal-top-margin;
         @include mixins.boxSize();
-        padding-top: #{variables.$menu-height};
-        width: 100%;
-        height: calc(100% - #{variables.$footer-height});
+    }
 
-        @include mixins.ideal() {
-            padding-top: #{variables.$menu-height + variables.$app-ideal-top-margin};
-        }
+    &__app {
+        
     }
 
     &__wrapper {
-        // max-width: variables.$app-width;
-        height: 100%;
-        margin: 0 auto;
+        
     }
 
     &__container {
@@ -171,16 +195,22 @@ export default {
         }
     }
 
-    &__content,
-    &__aside {
+    &__content {
         flex: 1;
     }
 
     &__content {
-        @include mixins.scrollablePanel();
-
+        @include mixins.large() {
+            @include mixins.scrollablePanel( variables.$configuration-height );
+        }
+        
         & {
             max-width: variables.$app-width;
+            width: 100%;
+
+            @include mixins.ideal() {
+                width: 100vw;
+            }
 
             @include mixins.mobile() {
                 @include mixins.scrollablePanel( 58px ); // 44px (button container) + variables.$spacing-medium
@@ -189,15 +219,9 @@ export default {
         }
     }
 
-    &__footer {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        height: variables.$footer-height;
-        width: 100%;
-
-        @include mixins.mobile() {
-            display: none;
+    &__main {
+        @include mixins.lessThanIdeal() {
+            width: 100%;
         }
     }
 
@@ -234,6 +258,16 @@ export default {
         @include mixins.large() {
             padding-left: variables.$spacing-large;
         }
+    }
+
+    &__blind {
+        position: fixed;
+        z-index: variables.$z-index-blind;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, .5);
     }
 }
 </style>

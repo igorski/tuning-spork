@@ -46,10 +46,6 @@
             ref="scaleList"
             class="scale-list"
         >
-            <div v-if="!enabled" class="explanation">
-                Found a sweet soundin' chord and you're curious what it is called ? Just fret the strings
-                on the fretboard and we'll tell you what you are playing (and what scales go with it).
-            </div>
             <li
                 v-for="{ value, name, text } in availableScales"
                 :key="value"
@@ -166,12 +162,13 @@ export default {
 @use "@/styles/_variables";
 @use "@/styles/ui";
 
+$search-ui-height: 68px;
+
 .scale-selector {
     @include mixins.boxSize();
     @include mixins.noSelect();
     background-color: variables.$color-5;
-    padding: variables.$spacing-large;
-    text-align: left;
+    padding: 0 variables.$spacing-large variables.$spacing-large;
  
     @include mixins.large() {
         min-width: variables.$scale-selector-width;
@@ -210,8 +207,16 @@ export default {
 }
 
 .scale-list {
-    @include mixins.scrollablePanel( 118px );
+    $defaultHeight: variables.$menu-height + $search-ui-height;
 
+    @include mixins.lessThanIdeal() {
+        @include mixins.scrollablePanel( $defaultHeight );
+    }
+
+    @include mixins.ideal() {
+        @include mixins.scrollablePanel( $defaultHeight + variables.$app-ideal-top-margin );
+    }
+    
     & {
         list-style-type: none;
         margin: variables.$spacing-medium 0;

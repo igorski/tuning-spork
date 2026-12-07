@@ -97,24 +97,19 @@ export default {
 .header {
     width: 100%;
     height: variables.$menu-height;
-    position: fixed;
     background-color: variables.$color-5;
-    top: 0;
-    left: 0;
-    z-index: variables.$z-index-header;
-
+    
     @include mixins.ideal() {
         border-top-left-radius: variables.$spacing-medium;
         border-top-right-radius: variables.$spacing-medium;
         width: variables.$ideal-width;
-        left: calc(50% - #{variables.$ideal-width / 2});
-        top: variables.$app-ideal-top-margin;
+        margin: 0 auto;
     }
 
     &__title {
         display: inline;
         color: #FFF;
-        margin: 0 #{((variables.$spacing-xlarge) * 2) + variables.$spacing-large} 0 variables.$spacing-medium;
+        margin: 0 #{variables.$spacing-xlarge+ variables.$spacing-large} 0 variables.$spacing-medium;
 
         @include mixins.mobile() {
             display: none;
@@ -126,7 +121,6 @@ export default {
 
         @include mixins.ideal() {
             max-width: variables.$ideal-width;
-            margin: 0 auto;
         }
 
         &-toggle {
@@ -184,6 +178,10 @@ export default {
         background-size: 44px;
     
         &.expanded {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: variables.$z-index-header;
             height: 100%;
 
             .header__menu {
