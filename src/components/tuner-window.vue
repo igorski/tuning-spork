@@ -73,7 +73,7 @@ import { getAudioContext, createPitchAnalyser } from "@/utils/audio-util";
 import { detectPitch, getPitchByFrequency } from "@/utils/pitch-util";
 import { store, retrieve } from "@/utils/storage-util";
 
-const STORED_INPUT = -1;
+const STORED_INPUT = "TunerInput";
 const THRESHOLD = 5; // threshold in cents a note can be sharp/flat but considered "in tune"
 
 export default {
