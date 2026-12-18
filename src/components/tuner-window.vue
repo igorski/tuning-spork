@@ -83,7 +83,7 @@ export default {
     },
     data: () => ({
         inputs: [],
-        selectedInput: retrieve( STORED_INPUT, "-1" ),
+        selectedInput: -1,
         note: "",
         octave: 0,
         listening: false,
@@ -95,15 +95,18 @@ export default {
     computed: {
         availableInputs() {
             return this.inputs
-                .map(( input, index ) => ({ text: input.label, value : index.toString() }));
+                .map(( input, index ) => ({ text: input.label, value: index }));
         },
         inputSelected() {
             return this.availableInputs.length > 0 && this.selectedInput >= 0;
         },
     },
     watch: {
-        selectedInput( value ) {
-            store( STORED_INPUT, value );
+        selectedInput( index ) {
+            const device = this.inputs[ index ];
+            if ( device && retrieve( STORED_INPUT ) !== device.deviceId ) {
+                store( STORED_INPUT, device.deviceId );
+            }
         },
     },
     async created() {
@@ -120,6 +123,26 @@ export default {
             // once we have permission, we immediately request the available audio inputs
             const devices = await navigator.mediaDevices.enumerateDevices();
             this.inputs = devices.filter(({ kind }) => kind === "audioinput" );
+
+            let selectInput = -1;
+
+            // in case a previous session selected an input device, reselect
+            // it when it is still available
+
+            const savedDeviceId = retrieve( STORED_INPUT, -1 );
+            if ( savedDeviceId ) {
+                const index = this.inputs.findIndex(({ deviceId }) => deviceId === savedDeviceId );
+                if ( index > -1 ) {
+                    selectInput = index;
+                }
+            }
+
+            // no saved input, use the default device instead
+
+            if ( selectInput === -1 ) {
+                selectInput = devices.findIndex(({ deviceId }) => deviceId === "default" ) ?? 0;
+            }
+            this.selectedInput = selectInput;
         } catch ( error ) {
             this.handleError( error );
         }
@@ -137,7 +160,7 @@ export default {
                 return this.unlisten();
             }
             this.stream = await navigator.mediaDevices.getUserMedia({
-                audio: { deviceId : this.inputs[ parseFloat( this.selectedInput )].deviceId }
+                audio: { deviceId : this.inputs[ this.selectedInput ].deviceId }
             });
             const audioContext = getAudioContext();
             const node = audioContext.createMediaStreamSource( this.stream );
