@@ -27,8 +27,8 @@
 /**
  * Get the name of the chord described by given intervals
  *
- * @param {Array<number>} intervals
- * @return {string|null}
+ * @param {number[]} intervals
+ * @returns {string|null}
  */
 export const getChordByIntervals = intervals => {
      let out = null;
@@ -43,8 +43,8 @@ export const getChordByIntervals = intervals => {
 /**
  * Whether given chord is a power chord
  *
- * @param {name: string, notes: Array<string>} chord
- * @return {boolean}
+ * @param {name: string, notes: string[]} chord
+ * @returns {boolean}
  */
 export const isPowerChord = chord => {
     // TODO being lazy and assuming chord name is correct, we
@@ -60,10 +60,16 @@ export const isPowerChord = chord => {
  * @param {string} rootNote 
  * @param {number[]} intervals of the chord to shape (entry from chords.json)
  * @param {number?} startFret index of the fret where the shape should be constructed
- * @param {number?} maxSpan the maximum finger stretch allowed to create the chord
- * @return {number[]}
+ * @param {{
+ *            thumb: boolean,
+ *            beginner: boolean,
+ *        }}
+ * @returns {number[]}
  */
-export const getChordShape = ( tuning, rootNote, intervals, startFret = 0, maxSpan = 4 ) => {
+export const getChordShape = ( tuning, rootNote, intervals, startFret = 0, options = {}) => {
+    const { thumb = true, beginner = false } = options;
+    const maxSpan = beginner ? 3 : 4; // amount of frets to cross in a single shape
+
     const rootIndex = Pitch.OCTAVE_SCALE.indexOf( rootNote );
     if ( rootIndex === -1 ) {
         throw new Error( "Invalid root note" );
@@ -92,7 +98,7 @@ export const getChordShape = ( tuning, rootNote, intervals, startFret = 0, maxSp
 
     function search( stringIdx, currentShape ) {
         if ( stringIdx === lastIndex ) {
-            if ( isValidChord( tuningIntervals, currentShape, rootIndex, targetNotes, maxSpan )) {
+            if ( isValidChord( tuningIntervals, currentShape, rootIndex, targetNotes, maxSpan, thumb )) {
                 results.push([ ...currentShape ]);
             }
             return;
@@ -123,26 +129,28 @@ export const shapeToString = shape => shape.map( fret => fret !== null ? fret : 
  * @param {number} rootIndex 
  * @param {Set<number>} targetNotes 
  * @param {number} maxSpan 
+ * @param {boolean} allowThumb
  * @returns {boolean}
  */
-function isValidChord( tuningIntervals, shape, rootIndex, targetNotes, maxSpan) {
+function isValidChord( tuningIntervals, shape, rootIndex, targetNotes, maxSpan, allowThumb ) {
     const activeNotes = [];
-    const frettedPositions = [];
+    const frettedPositions = []; /* { string: number, fret: number } */
     let hasOpenString = false;
 
-    shape.forEach(( fret, stringIdx ) => {
+    shape.forEach(( fret, index ) => {
         if ( fret !== null ) {
-            activeNotes.push(( tuningIntervals[ stringIdx ] + fret ) % 12 );
+            activeNotes.push(( tuningIntervals[ index ] + fret ) % 12 );
             if ( fret === 0 ) {
                 hasOpenString = true;
             }
             if ( fret > 0 ) {
-                frettedPositions.push({ string: stringIdx, fret });
+                frettedPositions.push({ string: index, fret });
             }
         }
     });
 
-    // Allow 2-note dyads/power chords when targetNotes has 2 intervals, otherwise require 3+
+    // when targetNotes consists of only two intervals we support diads (e.g. power chords)
+    // otherwise the minimum is three notes
     const minRequiredStrings = targetNotes.size === 2 ? 2 : 3;
     if ( activeNotes.length < minRequiredStrings ) {
         return false;
@@ -151,15 +159,16 @@ function isValidChord( tuningIntervals, shape, rootIndex, targetNotes, maxSpan) 
         return false;
     }
 
-    // Root must be the lowest sounding note
+    // @TODO (?) we consider root to be the lowest sounding note
+    // this is fine for most cases, but omits calculating inversions
     const lowestStringIdx = shape.findIndex( f => f !== null );
     const lowestNote = ( tuningIntervals[ lowestStringIdx ] + shape[ lowestStringIdx ]) % 12;
     if ( lowestNote !== rootIndex ) {
         return false;
     }
 
-    // Power chord / dyad rule on guitar: on the lowest 4 strings (indices 0-3),
-    // restrict to 3 notes max (root, 5th/interval, and a single octave)
+    // when dealing with power chords on guitar, on the lowest 4 strings
+    // we restrict the shape to 3 notes max (root, 5th/interval, and a single octave)
     const isGuitar = tuningIntervals.length >= 6;
     if ( isGuitar && targetNotes.size === 2 && lowestStringIdx <= 3 ) {
         if ( activeNotes.length > 3 ) {
@@ -179,65 +188,99 @@ function isValidChord( tuningIntervals, shape, rootIndex, targetNotes, maxSpan) 
         if ( hasOpenString && maxFret > 4 ) {
             return false;
         }
-        if ( !hasEnoughFingers( shape, frettedPositions, minFret )) {
+        if ( !hasEnoughFingers( shape, frettedPositions, minFret, allowThumb )) {
             return false;
         }
     }
     return true;
 }
 
-function hasEnoughFingers( shape, frettedPositions, minFret ) {
-  // Prevent thumb-over on Low E from muting an open A string when stretching higher
-  const isThumbMuteConflict =
-    shape[0] !== null && shape[0] > 0 &&
-    shape[1] === 0 &&
-    shape[2] !== null && shape[2] > shape[0];
+/**
+ * Asserts provided shape doesn't exceed the amount of fingers
+ * a human would need to fret it
+ * 
+ * @param {number[]} shape 
+ * @param {{ string: number, fret: number }[]} frettedPositions 
+ * @param {number} minFret
+ * @param {boolean} allowThumb whether to allow thumb-over fingers
+ * @returns {boolean}
+ */
+function hasEnoughFingers( shape, frettedPositions, minFret, allowThumb ) {
+    const maxFret = Math.max( ...frettedPositions.map( p => p.fret ));
+    const span = maxFret - minFret;
 
-  // 1. Standard 4-finger playability
-  if (frettedPositions.length <= 4 && !isThumbMuteConflict) {
-    return true;
-  }
+    // prevent thumb-over on Low E from muting an open A string when stretching higher
+    const isThumbMuteConflict =
+        shape[ 0 ] !== null && shape[ 0 ] > 0 &&
+        shape[ 1 ] === 0 &&
+        shape[ 2 ] !== null && shape[ 2 ] > shape[ 0 ];
 
-  // 2. Barre playability (index finger holds all notes on minFret)
-  const lowestFretNotes = frettedPositions.filter(p => p.fret === minFret);
-  if (lowestFretNotes.length > 1) {
-    const firstBarre = lowestFretNotes[0].string;
-    const lastBarre = lowestFretNotes[lowestFretNotes.length - 1].string;
-
-    let validBarre = true;
-    for (let s = firstBarre; s < 6; s++) {
-      if (shape[s] !== null && shape[s] < minFret) {
-        validBarre = false;
-        break;
-      }
+    // 1. standard 4-finger playability (no barre)
+    if ( frettedPositions.length <= 4 && !isThumbMuteConflict ) {
+        // non-barre 4-fret stretches (span === 4, e.g. fret 11 to 15) are only feasible
+        // when at most 3 notes are fretted (not cramped across 4+ strings)
+        if ( span >= 4 && frettedPositions.length > 3 ) {
+            return false;
+        }
+        return true;
     }
 
-    for (let s = firstBarre; s <= lastBarre; s++) {
-      if (shape[s] === null) {
-        validBarre = false;
-        break;
-      }
+    // 2. barre playability (where index finger holds all notes at minFret)
+    const lowestFretNotes = frettedPositions.filter( p => p.fret === minFret );
+    if ( lowestFretNotes.length > 1 ) {
+        // Locking the index finger into a barre reduces pinky reach.
+        // A 4-fret stretch above a barre (e.g. 468844 or X79(11)97) is considered
+        // unplayable, unless we add an Allan Holdsworth mode
+        if ( span > 3 ) {
+            return false;
+        }
+        const firstBarre = lowestFretNotes[ 0 ].string;
+        const lastBarre  = lowestFretNotes[ lowestFretNotes.length - 1 ].string;
+
+        let validBarre = true;
+        for ( let s = firstBarre; s < 6; s++ ) {
+            if ( shape[ s ] !== null && shape[ s ] < minFret ) {
+                validBarre = false;
+                break;
+            }
+        }
+
+        for ( let s = firstBarre; s <= lastBarre; s++ ) {
+            if ( shape[ s ] === null ) {
+                validBarre = false;
+                break;
+            }
+        }
+
+        const fingersUsed = 1 + ( frettedPositions.length - lowestFretNotes.length );
+        if ( validBarre && fingersUsed <= 4 ) {
+            return true;
+        }
     }
 
-    const fingersUsed = 1 + (frettedPositions.length - lowestFretNotes.length);
-    if (validBarre && fingersUsed <= 4) {
-      return true;
-    }
-  }
+    // 3. optional thumb-over playability (5 fretted notes, thumb on lowest string, no open strings)
+    const hasOpenString = shape.includes( 0 );
 
-  // 3. Thumb-over playability (5 fretted notes, thumb on 6th string, no open strings)
-  const hasOpenString = shape.includes(0);
-  if (!hasOpenString && frettedPositions.length === 5 && shape[0] !== null && shape[0] > 0) {
-    const thumbFret = shape[0];
-    const otherFrets = frettedPositions.filter(p => p.string > 0).map(p => p.fret);
-    if (Math.min(...otherFrets) >= thumbFret) {
-      return true;
+    if ( allowThumb && !hasOpenString && frettedPositions.length === 5 && shape[ 0 ] !== null && shape[ 0 ] > 0 ) {
+        // Thumb-over grips also lose pinky reach past 3 frets
+        if ( span > 3 ) {
+            return false;
+        }
+        const thumbFret = shape[ 0 ];
+        const otherFrets = frettedPositions.filter( p => p.string > 0 ).map( p => p.fret );
+        if ( Math.min( ...otherFrets ) >= thumbFret ) {
+            return true;
+        }
     }
-  }
-
-  return false;
+    return false;
 }
 
+/**
+ * Provide a score to a shape to determine its weight against others
+ * @param {number[]} shape 
+ * @param {number} startFret 
+ * @returns {number}
+ */
 function scoreShape( shape, startFret ) {
     let score = 0;
     const playedFrets = shape.filter( f => f !== null );
@@ -255,7 +298,7 @@ function scoreShape( shape, startFret ) {
         score += 5;
     }
 
-    // Prefer barre chords over 5-finger thumb-over shapes when both exist
+    // prefer barre chords over 5-finger thumb-over shapes when both exist
     if ( frettedOnly.length === 5 ) {
         const minFret = Math.min( ...frettedOnly );
         const minCount = frettedOnly.filter( f => f === minFret ).length;
@@ -264,13 +307,13 @@ function scoreShape( shape, startFret ) {
         }
     }
 
-    // Favor compact hand spans
+    // prefer compact hand spans
     if ( frettedOnly.length > 1 ) {
         const span = Math.max( ...frettedOnly ) - Math.min( ...frettedOnly );
         score -= span * 6;
     }
 
-    // Penalize internal muted strings
+    // shapes with internal muted strings are ranked lower
     let started = false;
     let ended = false;
     for ( let i = 0; i < 6; i++ ) {

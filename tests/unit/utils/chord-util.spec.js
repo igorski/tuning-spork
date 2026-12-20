@@ -12,8 +12,9 @@ describe( "Chord utility", () => {
     describe( "When calculating shapes for a requested chord in standard tuning", () => {
         const tuning = Tunings.find( tuning => tuning.type === "guitar" && tuning.name === "Standard" ).strings;
 
-        function getShapeAsString( root, scale, startFret ) {
-            return shapeToString( getChordShape( tuning, root, scale, startFret ));
+        function getShapeAsString( root, scale, startFret, options = { thumb: true, beginner: false }) {
+            const shape = getChordShape( tuning, root, scale, startFret, options );
+            return shape ? shapeToString( shape ) : null;
         }
 
         it( "Should calculate common open major chords", () => {
@@ -68,6 +69,20 @@ describe( "Chord utility", () => {
         it( "Should calculate well-known shapes", () => {
             expect( getShapeAsString( "A", Chords[ "major add 9" ], 0 )).toEqual( "X02420" );
             expect( getShapeAsString( "E", Chords[ "7#9" ], 6 )).toEqual( "X7678X" );
+        });
+
+        it( "Should omit thumb-over fingering when thumb mode is disabled", () => {
+            // assert thumb-over fingering is provided when thumb mode is enabled
+            expect( getShapeAsString( "G", Chords[ "6" ], 3 )).toEqual( "35545X" );
+            // assert it isn't provided when thumb mode is disabled
+            expect( getShapeAsString( "G", Chords[ "6" ], 3, { thumb: false, beginner: false } )).toEqual( "XX5757" );
+        });
+
+        it( "Should omit chords with advanced stretches when beginner mode is active", () => {
+            // assert advanced stretch is provided to non-beginners
+            expect( getShapeAsString( "E", Chords[ "major add 9" ], 7 )).toEqual( "12999912" );
+            // and it isn't provided to beginners
+            expect( getShapeAsString( "E", Chords[ "major add 9" ], 7, { thumb: true, beginner: true } )).toBeNull();
         });
     });
 });
