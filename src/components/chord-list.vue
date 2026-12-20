@@ -69,7 +69,7 @@
             v-for="chordObject in filteredChords"
             :key="chordObject.name"
             class="chord-button"
-            @touchstart="setSelectedChord (chordObject )"
+            @touchstart="setSelectedChord( chordObject )"
             @mouseover="setSelectedChord( chordObject )"
             @mouseout="setSelectedChord( null )"
         >

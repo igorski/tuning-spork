@@ -162,7 +162,7 @@ export default {
                             return;
                         }
                     }
-                    out.push({ name: `${note} ${chordName}`, notes: chordNotes });
+                    out.push({ name: `${note} ${chordName}`, intervals: semitones, notes: chordNotes });
                 });
             }
             return out;

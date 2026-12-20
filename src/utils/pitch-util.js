@@ -201,7 +201,7 @@ const Pitch =
     /**
      * order of note names within a single octave
      *
-     * @type {Array<string>}
+     * @type {string[]}
      */
     OCTAVE_SCALE : [ "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" ],
 
@@ -209,7 +209,7 @@ const Pitch =
      * pitch table for all notes from C to B at octave 4
      * is used for calculating all pitches at other octaves
      *
-     * @type {Array<number>}
+     * @type {number[]}
      */
     OCTAVE : [ 261.626, 277.183, 293.665, 311.127, 329.628, 349.228, 369.994, 391.995, 415.305, 440, 466.164, 493.883 ],
 
