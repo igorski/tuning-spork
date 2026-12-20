@@ -28,7 +28,6 @@
                 height: `${25 * visibleFretRange.length}px`,
             }"
         >
-        {{ visibleFretRange.join(',') }}
             <div
                 v-for="( note, stringIndex ) in strings"
                 :key="`string_${stringIndex}`"
