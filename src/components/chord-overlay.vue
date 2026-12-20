@@ -79,9 +79,10 @@ export default {
     }),
     computed: {
         ...mapState([
-            "tuning",
-            "notes",
             "instrumentType",
+            "notes",
+            "settings",
+            "tuning",
         ]),
         sortedShapes() {
             // lower frets first
@@ -100,9 +101,10 @@ export default {
             const tuning = [ ...this.tuning.strings ].reverse();
             const { intervals } = this.chord;
             const rootNote = this.chord.notes[ 0 ];
+            const { thumb, beginner } = this.settings;
 
             STARTING_FRETS.forEach( fret => {
-                const shape = getChordShape( tuning, rootNote, intervals, fret );
+                const shape = getChordShape( tuning, rootNote, intervals, fret, { thumb, beginner });
                 if ( shape ) {
                     // omit duplicates
                     const shapeId = shape.join( "|" );

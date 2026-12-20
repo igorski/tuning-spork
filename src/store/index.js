@@ -73,6 +73,10 @@ export const createState = ( partialState = {}) => ({
         basic: true,
         extended: false,
     },
+    settings: {
+        thumb: true,
+        beginner: false,
+    },
     chord: [],                      // chord visualised by "Name my chord"-mode
     windowSize: {
         width: window.innerWidth,
