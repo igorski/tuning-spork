@@ -88,8 +88,10 @@ export const getChordShape = ( tuning, rootNote, intervals, startFret = 0, maxSp
         return options;
     });
 
+    const lastIndex = tuning.length;
+
     function search( stringIdx, currentShape ) {
-        if ( stringIdx === 6 ) {
+        if ( stringIdx === lastIndex ) {
             if ( isValidChord( tuningIntervals, currentShape, rootIndex, targetNotes, maxSpan )) {
                 results.push([ ...currentShape ]);
             }
@@ -119,7 +121,7 @@ export const shapeToString = shape => shape.map( fret => fret !== null ? fret : 
  * @param {number[]} tuningIntervals 
  * @param {number[]} shape 
  * @param {number} rootIndex 
- * @param {number[]} targetNotes 
+ * @param {Set<number>} targetNotes 
  * @param {number} maxSpan 
  * @returns {boolean}
  */
@@ -140,7 +142,9 @@ function isValidChord( tuningIntervals, shape, rootIndex, targetNotes, maxSpan) 
         }
     });
 
-    if ( activeNotes.length < 3 ) {
+    // Allow 2-note dyads/power chords when targetNotes has 2 intervals, otherwise require 3+
+    const minRequiredStrings = targetNotes.size === 2 ? 2 : 3;
+    if ( activeNotes.length < minRequiredStrings ) {
         return false;
     }
     if ( new Set( activeNotes ).size !== targetNotes.size ) {
@@ -153,6 +157,16 @@ function isValidChord( tuningIntervals, shape, rootIndex, targetNotes, maxSpan) 
     if ( lowestNote !== rootIndex ) {
         return false;
     }
+
+    // Power chord / dyad rule on guitar: on the lowest 4 strings (indices 0-3),
+    // restrict to 3 notes max (root, 5th/interval, and a single octave)
+    const isGuitar = tuningIntervals.length >= 6;
+    if ( isGuitar && targetNotes.size === 2 && lowestStringIdx <= 3 ) {
+        if ( activeNotes.length > 3 ) {
+            return false;
+        }
+    }
+
     if ( frettedPositions.length > 0 ) {
         const frets = frettedPositions.map( p => p.fret );
         const minFret = Math.min( ...frets );

@@ -15,7 +15,7 @@ describe( "Scale utility", () => {
             ).toBe( false );
         });
 
-        it( "should return false when the list contains scales that contain others", () => {
+        it( "should return false when the list contains scales that contain the notes of others", () => {
             expect(
                 hasDuplicate([
                     scaleMajor, scaleMinor, scaleOther, { intervals: [ 0, 3, 10, 11 ]},

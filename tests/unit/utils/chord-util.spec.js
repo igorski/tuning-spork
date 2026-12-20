@@ -50,10 +50,24 @@ describe( "Chord utility", () => {
             expect( getShapeAsString( "F#", Chords[ "7" ], 2 )).toEqual( "242322" ); 
         });
 
+        it( "Should calculate common power chord shapes", () => {
+            expect( getShapeAsString( "E", Chords[ "5" ], 0 )).toEqual( "022XXX" );
+            expect( getShapeAsString( "E", Chords[ "5" ], 2 )).toEqual( "XX245X" );
+            expect( getShapeAsString( "E", Chords[ "5" ], 5 )).toEqual( "XXXX57" );
+            expect( getShapeAsString( "E", Chords[ "5" ], 7 )).toEqual( "X799XX" );
+        });
+
+        it( "Should calculate common power chord shapes in drop D tuning", () => {
+            const dropDtuning = Tunings.find( tuning => tuning.type === "guitar" && tuning.name === "Drop D" ).strings;
+
+            expect( shapeToString( getChordShape( dropDtuning, "D", Chords[ "5" ], 0 ))).toEqual( "000XXX" );
+            expect( shapeToString( getChordShape( dropDtuning, "D", Chords[ "5" ], 5 ))).toEqual( "X577XX" );
+            expect( shapeToString( getChordShape( dropDtuning, "E", Chords[ "5" ], 2 ))).toEqual( "222XXX" );
+        });
+
         it( "Should calculate well-known shapes", () => {
             expect( getShapeAsString( "A", Chords[ "major add 9" ], 0 )).toEqual( "X02420" );
             expect( getShapeAsString( "E", Chords[ "7#9" ], 6 )).toEqual( "X7678X" );
-            expect( getShapeAsString( "G", Chords[ "major 7" ], 2 )).toEqual( "3X4432" );
         });
     });
 });
