@@ -1,7 +1,7 @@
 /**
  * The MIT License (MIT)
  *
- * Copyright (c) 2019-2022 Igor Zinken - https://www.igorski.nl
+ * Copyright (c) 2019-2026 Igor Zinken - https://www.igorski.nl
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
@@ -86,4 +86,26 @@ export const fretRange = ( startFret = 0, visibleFrets = 4 ) => {
         out[ i ] = startFret + i;
     }
     return out;
+};
+
+export const tuningToInterval = ( tuning ) => {
+    return tuning.map( note => Pitch.OCTAVE_SCALE.indexOf( note ));
+};
+
+/**
+ * Asserts whether all provided intervals in provided intervalsList are unique.
+ * 
+ * @param {number[][]} intervalsList 
+ * @returns {boolean}
+ */
+export const hasDuplicate = ( intervalsList ) => {
+    return !!intervalsList.find( intervals => {
+        const { length } = intervals;
+        return intervalsList.filter( compareIntervals => {
+            if ( compareIntervals.length !== length ) {
+                return false;
+            }
+            return compareIntervals.every( interval => intervals.includes( interval ));
+        }).length > 1 ;
+    }); 
 };

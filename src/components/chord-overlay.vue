@@ -54,14 +54,11 @@
 
 <script>
 import { mapState } from "vuex";
-import { isPowerChord } from "@/utils/chord-util";
-import { fretRange } from "@/utils/interval-util";
+import { getChordShape } from "@/utils/chord-util";
 import ChordShape from "./chord-shape.vue";
 
 // the frets from which we will start calculating our chords (0 = open chord)
 const STARTING_FRETS = [ 0, 2, 4, 6, 8, 10 ];
-// the amount of frets we support in a single shape
-const OCTAVE = 12;
 
 export default {
     emits: [ "close" ],
@@ -82,20 +79,11 @@ export default {
     }),
     computed: {
         ...mapState([
-            "tuning",
-            "notes",
             "instrumentType",
+            "notes",
+            "settings",
+            "tuning",
         ]),
-        strings() {
-            return [ ...this.tuning.strings ].reverse();
-        },
-        chordRoot() {
-            return this.chord.notes[ 0 ];
-        },
-        chordFifth() {
-            // get the fifth in this chord (note: not all chords might have a 5th defined)
-            return this.getNoteByFret( 7, this.chordRoot );
-        },
         sortedShapes() {
             // lower frets first
             return [ ...this.shapes ].sort(( a, b ) => {
@@ -110,151 +98,26 @@ export default {
     },
     methods: {
         renderShapes() {
+            const tuning = [ ...this.tuning.strings ].reverse();
+            const { intervals } = this.chord;
+            const rootNote = this.chord.notes[ 0 ];
+            const { thumb, beginner } = this.settings;
+
             STARTING_FRETS.forEach( fret => {
-                const shape = this.frettedNotes( fret );
-                // do not show if chord could not be resolved
-                if ( !shape || shape.frettedNotes.length < this.chord.notes.length ) {
-                    return;
-                }
-                // add rendered shape to shapes list (if it hadn't been resolved yet...)
-                const shapeNotes = JSON.stringify( shape.frettedNotes );
-                if ( this.shapes.find( existingShape => shapeNotes === JSON.stringify( existingShape.frettedNotes ))) {
-                    return;
-                }
-                this.shapes.push( shape );
-            });
-        },
-        /**
-         * Get all frets used to represent the chord
-         * across all strings
-         */
-        frettedNotes( requestedFret ) {
-            // prevent recursing too much when fret start offset is getting ridiculously high
-            // (either chord cannot be resolved for tuning or the fret sizes are getting uncomfortable)
-            if ( isNaN( requestedFret )) {
-                return null;
-            }
-            const { firstFret, firstString } = this.getRootNoteStartFret( requestedFret );
-            if ( firstFret >= OCTAVE ) {
-                return null;
-            }
-
-            const frettedNotes = new Array( this.strings.length );
-            const foundNotes = [ this.chordRoot ];
-            const range = fretRange(firstFret, this.visibleFrets );
-            const lastFret = range[ range.length - 1 ];
-            frettedNotes[ firstString ] = firstFret;
-
-            for ( let string = firstString + 1; string < this.strings.length; ++string ) {
-                const frets = this.fretsForString( string, firstFret );
-                // reverse loop through the frets
-                let j = frets.length;
-                let fret, note;
-
-                while ( j-- ) {
-                    fret = frets[ j ];
-                    note = this.getNoteByFret( fret, this.strings[ string ]);
-                    // if this note hasn't yet been fretted, make this a candidate for fretting
-                    if ( !foundNotes.includes( note )) {
-                        // not so fast though, we need to make sure whether we can comfortably fret this puppy!
-                        // is a higher string able to fret this note at a lower fret ?
-                        if (!( fret < lastFret && !this.hasLowerFrettedNoteOnHigherString( note, fret, string ))) {
-                            continue;
-                        }
-                        foundNotes.push( note );
-                        frettedNotes[ string ] = fret;
-                        break;
+                const shape = getChordShape( tuning, rootNote, intervals, fret, { thumb, beginner });
+                if ( shape ) {
+                    // omit duplicates
+                    const shapeId = shape.join( "|" );
+                    if ( this.shapes.find( compare => compare.frettedNotes.join( "|" ) === shapeId )) {
+                        return;
                     }
-                }
-                // in case note had been fretted before, allow the last known fret to duplicate the note
-                if ( !frettedNotes[ string ]) {
-                    // unless this is a large stretch, TODO: only for the lowest frets if we don"t expect further notes?
-                    const stretch = fret - firstFret;
-                    if ( stretch > 3 ) {
-                        continue;
-                    }
-                    frettedNotes[ string ] = frets[ 0 ];
-                }
-                // for power chords we allow doubling of the octave note and that"s it
-                if ( isPowerChord( this.chord ) && frettedNotes.filter( n => typeof n === "number").length > 2 ) {
-                    break;
-                }
-            }
-            // in case not all notes have been mined, the current fret range
-            // won"t work for us try again at a higher offset
-            if ( foundNotes.length < this.chord.notes.length ) {
-                return this.frettedNotes( requestedFret + this.visibleFrets );
-            }
-            return { firstString, firstFret, frettedNotes };
-        },
-        getNoteByFret( fret, rootNote ) {
-            const rootNoteIndex = this.notes.indexOf( rootNote );
-            const note = this.notes[( rootNoteIndex + fret ) % this.notes.length ];
-            return this.chord.notes.includes( note ) ? note : "";
-        },
-        /**
-         * get all the frets on given string that contain a
-         * note present in the chord. Note we exclude frets that are
-         * outside of the visible fret range
-         */
-        fretsForString( stringIndex, firstFret ) {
-            const openStringNote = this.strings[ stringIndex ];
-            const frets = [];
-            for ( let fret = firstFret; fret <= firstFret + OCTAVE; ++fret ) {
-                const note = this.getNoteByFret( fret, openStringNote );
-                if ( this.chord.notes.includes( note ) && fret >= firstFret && fret <= ( firstFret + this.visibleFrets )) {
-                    frets.push( fret );
-                }
-            }
-            return frets;
-        },
-        hasLowerFrettedNoteOnHigherString( note, fret, stringIndex ) {
-            // if note is the fifth we give it precedence to be fretted lower for more OOMPH
-            if ( note === this.chordFifth ) {
-                return false;
-            }
-            for ( let string = stringIndex + 1; string < this.strings.length; ++string ) {
-                const frets = this.fretsForString( string );
-                for ( let i = 0; i < frets.length; ++i ) {
-                    const compareFret = frets[ i ];
-                    const compareNote = this.getNoteByFret( compareFret, this.strings[ string ]);
-                    if ( compareNote === note && compareFret < fret ) {
-                        return true;
-                    }
-                }
-            }
-            return false;
-        },
-        getRootNoteStartFret( fretStartOffset ) {
-            let found = [];
-            this.strings.forEach( openStringNote => {
-                for ( let fret = fretStartOffset; fret < OCTAVE + fretStartOffset; ++fret ) {
-                    const note = this.getNoteByFret( fret, openStringNote );
-                    if ( note === this.chordRoot ) {
-                        found.push( fret );
-                    }
+                    this.shapes.push({
+                        frettedNotes: shape,
+                        firstFret: Math.min( ...shape.filter( fret => fret !== null )),
+                        firstString: shape.reduce(( acc, fret, idx ) => fret !== null && acc === -1 ? idx : acc, -1 ),
+                    });
                 }
             });
-            const closest = found.reduce(( prev, curr ) => {
-                return Math.abs( curr - fretStartOffset ) < Math.abs( prev - fretStartOffset ) ? curr : prev;
-            });
-            const firstString = found.indexOf( closest );
-
-            /**
-             * Get the fret number of the first strings root note
-             * this determines the position at which the chord starts and thus
-             * the visible fret range
-             */
-            const string = firstString;
-            let firstFret = -1;
-            for ( let fret = fretStartOffset; fret < OCTAVE + fretStartOffset; ++fret ) {
-                const note = this.getNoteByFret( fret, this.strings[ string ]);
-                if ( note === this.chordRoot ) {
-                    firstFret = fret;
-                }
-            }
-            firstFret = Math.max( firstFret, fretStartOffset );
-            return { firstFret, fretStartOffset, firstString };
         },
         closeOverlay() {
             this.$emit( "close" );

@@ -1,7 +1,7 @@
 /**
  * The MIT License (MIT)
  *
- * Copyright (c) 2019-2022 Igor Zinken - https://www.igorski.nl
+ * Copyright (c) 2019-2026 Igor Zinken - https://www.igorski.nl
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
@@ -22,11 +22,18 @@
  */
 <template>
     <div class="chord-wrapper">
-        <div class="fretboard">
+        <div
+            class="fretboard"
+            :style="{
+                height: `${25 * visibleFretRange.length}px`,
+            }"
+        >
             <div
                 v-for="( note, stringIndex ) in strings"
                 :key="`string_${stringIndex}`"
-                :style="{ left: `${stringIndex / strings.length * 100}%` }"
+                :style="{
+                    left: `${stringIndex / strings.length * 100}%`,
+                }"
                 class="string"
             >
                 <span class="note-name">{{ note }}</span>
@@ -76,7 +83,11 @@ export default {
             return [ ...this.tuning.strings ].reverse();
         },
         visibleFretRange() {
-            return fretRange( this.firstFret, this.visibleFrets );
+            const filtered = this.frettedNotes.filter( note => note !== null );
+            const min = Math.min( ...filtered );
+            const max = Math.max( ...filtered ) + 1;
+            const range = Math.max( max - min, this.visibleFrets );
+            return fretRange( this.firstFret, range );
         },
     },
 };
@@ -91,7 +102,6 @@ $fretMargin: variables.$spacing-small;
 .chord-wrapper {
     display: inline-block;
     width: 120px;
-    height: 80px;
     vertical-align: top;
     text-align: center;
     padding-bottom: variables.$spacing-medium;
@@ -101,7 +111,6 @@ $fretMargin: variables.$spacing-small;
     position: relative;
     display: block;
     border-right: 1px solid grey;
-    height: 120px;
     border-radius: variables.$spacing-medium;
     background-color: variables.$color-5;
     @include mixins.boxSize();

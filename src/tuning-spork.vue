@@ -90,7 +90,7 @@
 
 <script>
 import { defineAsyncComponent } from "vue";
-import { mapState, mapGetters, mapMutations } from "vuex";
+import { mapActions, mapState, mapGetters, mapMutations } from "vuex";
 import ApplicationMenu from "@/components/application-menu.vue";
 import ChordList from "@/components/chord-list.vue";
 import FretboardViewer from "@/components/fretboard-viewer.vue";
@@ -136,12 +136,16 @@ export default {
     created() {
         // no need to remove the below as we will require it throughout the application lifetime
         window.addEventListener( "resize", this.handleResize.bind( this ));
+        this.restoreSettings();
     },
     methods: {
         ...mapMutations([
             "setConfigurationOpened",
             "setScaleSelectorOpened",
             "setWindowSize",
+        ]),
+        ...mapActions([
+            "restoreSettings",
         ]),
         handleResize() {
             this.setWindowSize({ width: window.innerWidth, height: window.innerHeight });
