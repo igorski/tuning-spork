@@ -148,7 +148,7 @@ describe( "Chord utility", () => {
                 // and isn't provided to beginners
                 const options = { thumb: true, beginner: true };
 
-                expect( getShapeAsString( "C#", Chords[ "minor 7 add 9" ], 0, options )).toBeNull();
+                expect( getShapeAsString( "A", Chords[ "major 7 b5" ], 8, options )).toBeNull();
                 expect( getShapeAsString( "E", Chords[ "6" ], 5, options )).toEqual( "X766X7" );
                 expect( getShapeAsString( "G#", Chords[ "suspended" ], 0, options )).toEqual( "44XX44" );
             });
