@@ -24,10 +24,13 @@ import Chords from "@/definitions/chords.json";
 import Scales from "@/definitions/scales.json";
 import Tunings from "@/definitions/tunings.json";
 import { APP_MODES, INSTRUMENT_TYPES, VIEW_OPTIONS } from "@/definitions/types";
+import { store, retrieve } from "@/utils/storage-util";
 import { ucFirst } from "@/utils/string-util";
 
 // reverse the string order
-const TUNINGS = Tunings.filter(t => ({ ...t, strings: t.strings.reverse() }));
+const TUNINGS = Tunings.filter( t => ({ ...t, strings: t.strings.reverse() }));
+
+const STORED_SETTINGS = "Settings"; 
 
 /* internal methods */
 
@@ -240,6 +243,11 @@ export default {
                 state.chordOptions[ option ] = value;
             }
         },
+        setSetting( state, { setting, value }) {
+            if ( /thumb|beginner/.test( setting )) {
+                state.settings[ setting ] = value;
+            }
+        },
         setConfigurationOpened( state, opened ) {
             state.configurationOpened = opened;
         },
@@ -251,8 +259,23 @@ export default {
         },
     },
     actions: {
-
-    }
+        storeSettings({ state }) {
+            try {
+                store( STORED_SETTINGS, JSON.stringify( state.settings ));
+            } catch {}
+        },
+        restoreSettings({ commit }) {
+            const settings = retrieve( STORED_SETTINGS, "{}" );
+            try {
+                const parsed = JSON.parse( settings );
+                for ( const setting of [ "thumb", "beginner" ]) {
+                    if ( typeof parsed[ setting ] !== "undefined" ) {
+                        commit( "setSettings", { setting, value: parsed[ setting ] });
+                    }
+                }
+            } catch {}
+        },
+    },
 };
 
 /**
@@ -260,6 +283,6 @@ export default {
  * make changes to a tuning in memory, yet switch go
  * back to the original tuning
  */
-function cloneTuning(tuning) {
+function cloneTuning( tuning ) {
     return { ...tuning, strings: tuning.strings.concat() };
 }

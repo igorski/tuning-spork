@@ -1,10 +1,21 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { APP_MODES, VIEW_OPTIONS } from "@/definitions/types";
 import store, { createState } from "@/store";
 
-const { getters, mutations } = store;
+const { getters, mutations, actions } = store;
+
+const mockStore = vi.fn();
+const mockRetrieve = vi.fn();
+vi.mock( "@/utils/storage-util", () => ({
+    store: vi.fn(( ...args ) => mockStore( ...args )),
+    retrieve: vi.fn(( ...args ) => mockRetrieve( ...args )),
+}));
 
 describe( "Vuex store", () => {
+    afterEach(() => {
+        vi.resetAllMocks();
+    });
+
     describe( "getters", () => {
         it( "should be able to determine whether the current app mode is the Scale Viewer-mode", () => {
             expect( getters.isScaleViewer( createState({ appMode: APP_MODES.NAME_MY_CHORD }))).toBe( false );
@@ -84,6 +95,43 @@ describe( "Vuex store", () => {
             mutations.setScaleName( state, "ionian" );
 
             expect( state.scaleName ).toEqual( "ionian" );
+        });
+
+        it( "should be able to update known settings", () => {
+            const state = createState({ settings: { thumb: false, beginner: false } });
+
+            mutations.setSetting( state, { setting: "thumb", value: true });
+            expect( state.settings.thumb ).toEqual( true );
+
+            mutations.setSetting( state, { setting: "beginner", value: true });
+            expect( state.settings.beginner ).toEqual( true );
+
+            mutations.setSetting( state, { setting: "nonExistent", value: true });
+            expect( state.settings.nonExistent ).toBeUndefined();
+        });
+    });
+
+    describe( "actions", () => {
+        it( "should be able to store settings", () => {
+            const state = createState({ settings: { thumb: false, beginner: true } });
+
+            actions.storeSettings({ state });
+
+            expect( mockStore ).toHaveBeenCalledWith(
+                expect.any( String ),
+                `{"thumb":false,"beginner":true}`
+            );
+        });
+
+        it( "should be able to restore saved settings", () => {
+            const commit = vi.fn();
+            mockRetrieve.mockReturnValueOnce( `{"thumb":false,"beginner":true}` );
+
+            actions.restoreSettings(({ commit }));
+
+            expect( commit ).toHaveBeenCalledTimes( 2 );
+            expect( commit ).toHaveBeenNthCalledWith( 1, "setSettings", { setting: "thumb", value: false });
+            expect( commit ).toHaveBeenNthCalledWith( 2, "setSettings", { setting: "beginner", value: true });
         });
     });
 });
