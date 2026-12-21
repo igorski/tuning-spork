@@ -91,3 +91,21 @@ export const fretRange = ( startFret = 0, visibleFrets = 4 ) => {
 export const tuningToInterval = ( tuning ) => {
     return tuning.map( note => Pitch.OCTAVE_SCALE.indexOf( note ));
 };
+
+/**
+ * Asserts whether all provided intervals in provided intervalsList are unique.
+ * 
+ * @param {number[][]} intervalsList 
+ * @returns {boolean}
+ */
+export const hasDuplicate = ( intervalsList ) => {
+    return !!intervalsList.find( intervals => {
+        const { length } = intervals;
+        return intervalsList.filter( compareIntervals => {
+            if ( compareIntervals.length !== length ) {
+                return false;
+            }
+            return compareIntervals.every( interval => intervals.includes( interval ));
+        }).length > 1 ;
+    }); 
+};
