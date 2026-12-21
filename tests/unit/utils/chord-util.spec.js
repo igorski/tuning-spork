@@ -21,7 +21,6 @@ describe( "Chord utility", () => {
             describe( "And calculating open chords", () => {
                 it( "Should calculate common major chords", () => {
                     expect( getShapeAsString( "A", Chords.major, 0 )).toEqual( "X02220" );
-                    expect( getShapeAsString( "B", Chords[ "7" ], 0 )).toEqual( "X21202" );
                     expect( getShapeAsString( "C", Chords.major, 0 )).toEqual( "X32010" );
                     expect( getShapeAsString( "D", Chords.major, 0 )).toEqual( "XX0232" );
                     expect( getShapeAsString( "E", Chords.major, 0 )).toEqual( "022100" );
@@ -36,6 +35,7 @@ describe( "Chord utility", () => {
 
                 it( "Should calculate common seventh chords", () => {
                     expect( getShapeAsString( "A", Chords[ "7" ], 0 )).toEqual( "X02020" );
+                    expect( getShapeAsString( "B", Chords[ "7" ], 0 )).toEqual( "X21202" );
                     expect( getShapeAsString( "D", Chords[ "7" ], 0 )).toEqual( "XX0212" );
                     expect( getShapeAsString( "E", Chords[ "7" ], 0 )).toEqual( "020100" );
                 });
