@@ -18,40 +18,106 @@ describe( "Chord utility", () => {
         }
         
         describe( "And using standard tuning", () => {
-            it( "Should calculate common open major chords", () => {
-                expect( getShapeAsString( "A", Chords.major, 0 )).toEqual( "X02220" );
-                expect( getShapeAsString( "B", Chords[ "7" ], 0 )).toEqual( "X21202" );
-                expect( getShapeAsString( "C", Chords.major, 0 )).toEqual( "X32010" );
-                expect( getShapeAsString( "D", Chords.major, 0 )).toEqual( "XX0232" );
-                expect( getShapeAsString( "E", Chords.major, 0 )).toEqual( "022100" );
-                expect( getShapeAsString( "G", Chords.major, 0 )).toEqual( "320003" );
+            describe( "And calculating open chords", () => {
+                it( "Should calculate common major chords", () => {
+                    expect( getShapeAsString( "A", Chords.major, 0 )).toEqual( "X02220" );
+                    expect( getShapeAsString( "B", Chords[ "7" ], 0 )).toEqual( "X21202" );
+                    expect( getShapeAsString( "C", Chords.major, 0 )).toEqual( "X32010" );
+                    expect( getShapeAsString( "D", Chords.major, 0 )).toEqual( "XX0232" );
+                    expect( getShapeAsString( "E", Chords.major, 0 )).toEqual( "022100" );
+                    expect( getShapeAsString( "G", Chords.major, 0 )).toEqual( "320003" );
+                });
+
+                it( "Should calculate common minor chords", () => {
+                    expect( getShapeAsString( "A", Chords.minor, 0 )).toEqual( "X02210" );
+                    expect( getShapeAsString( "D", Chords.minor, 0 )).toEqual( "XX0231" );
+                    expect( getShapeAsString( "E", Chords.minor, 0 )).toEqual( "022000" );
+                });
+
+                it( "Should calculate common seventh chords", () => {
+                    expect( getShapeAsString( "A", Chords[ "7" ], 0 )).toEqual( "X02020" );
+                    expect( getShapeAsString( "D", Chords[ "7" ], 0 )).toEqual( "XX0212" );
+                    expect( getShapeAsString( "E", Chords[ "7" ], 0 )).toEqual( "020100" );
+                });
+
+                it( "Should calculate common major seventh chords", () => {
+                    expect( getShapeAsString( "A", Chords[ "major 7" ], 0 )).toEqual( "X02120" );
+                    expect( getShapeAsString( "D", Chords[ "major 7" ], 0 )).toEqual( "XX0222" );
+                    expect( getShapeAsString( "E", Chords[ "major 7" ], 0 )).toEqual( "021100" );
+                });
+
+                it( "Should calculate common minor seventh chords", () => {
+                    expect( getShapeAsString( "A", Chords[ "minor 7" ], 0 )).toEqual( "X02010" );
+                    expect( getShapeAsString( "D", Chords[ "minor 7" ], 0 )).toEqual( "XX0211" );
+                    expect( getShapeAsString( "E", Chords[ "minor 7" ], 0 )).toEqual( "020000" );
+                });
             });
 
-            it( "Should calculate common open minor chords", () => {
-                expect( getShapeAsString( "A", Chords.minor, 0 )).toEqual( "X02210" );
-                expect( getShapeAsString( "D", Chords.minor, 0 )).toEqual( "XX0231" );
-                expect( getShapeAsString( "E", Chords.minor, 0 )).toEqual( "022000" );
-            });
+            describe( "And calculating barre chords", () => {
+                it( "Should calculate common major shapes", () => {
+                    // "A" shapes
+                    expect( getShapeAsString( "A#", Chords.major, 1 )).toEqual( "X13331" );
+                    expect( getShapeAsString( "B", Chords.major, 2 )).toEqual( "X24442" );
+                    expect( getShapeAsString( "C", Chords.major, 3 )).toEqual( "X35553" );
+                    expect( getShapeAsString( "E", Chords.major, 6 )).toEqual( "X79997" );
 
-            it( "Should calculate common open seventh chords", () => {
-                expect( getShapeAsString( "A", Chords[ "7" ], 0 )).toEqual( "X02020" );
-                expect( getShapeAsString( "D", Chords[ "7" ], 0 )).toEqual( "XX0212" );
-                expect( getShapeAsString( "E", Chords[ "7" ], 0 )).toEqual( "020100" );
-            });
+                    // "E" shapes
+                    expect( getShapeAsString( "F", Chords.major, 1 )).toEqual( "133211" );
+                    expect( getShapeAsString( "F#", Chords.major, 2 )).toEqual( "244322" );
+                    expect( getShapeAsString( "G", Chords.major, 3 )).toEqual( "355433" );
+                });
 
-            it( "Should calculate common open minor seventh chords", () => {
-                expect( getShapeAsString( "A", Chords[ "minor 7" ], 0 )).toEqual( "X02010" );
-                expect( getShapeAsString( "D", Chords[ "minor 7" ], 0 )).toEqual( "XX0211" );
-                expect( getShapeAsString( "E", Chords[ "minor 7" ], 0 )).toEqual( "020000" );
-            });
+                it( "Should calculate common minor shapes", () => {
+                    // "A" shapes
+                    expect( getShapeAsString( "A#", Chords.minor, 1 )).toEqual( "X13321" );
+                    expect( getShapeAsString( "B", Chords.minor, 2 )).toEqual( "X24432" );
+                    expect( getShapeAsString( "C", Chords.minor, 3 )).toEqual( "X35543" );
+                    expect( getShapeAsString( "E", Chords.minor, 6 )).toEqual( "X79987" );
 
-            it( "Should calculate common barre shapes", () => {
-                expect( getShapeAsString( "F", Chords.major, 0 )).toEqual( "133211" );
-                expect( getShapeAsString( "F#", Chords.major, 2 )).toEqual( "244322" );
-                expect( getShapeAsString( "F#", Chords.minor, 2 )).toEqual( "244222" );
-                expect( getShapeAsString( "E", Chords.major, 6 )).toEqual( "X79997" );
-                expect( getShapeAsString( "E", Chords.minor, 6 )).toEqual( "X79987" );
-                expect( getShapeAsString( "F#", Chords[ "7" ], 2 )).toEqual( "242322" ); 
+                    // "E" shapes
+                    expect( getShapeAsString( "F", Chords.minor, 1 )).toEqual( "133111" );
+                    expect( getShapeAsString( "F#", Chords.minor, 2 )).toEqual( "244222" );
+                    expect( getShapeAsString( "G", Chords.minor, 3 )).toEqual( "355333" );
+                });
+
+                it( "Should calculate common seventh chords", () => {
+                    // "A" shapes
+                    expect( getShapeAsString( "A#", Chords[ "7" ], 1 )).toEqual( "X13131" );
+                    expect( getShapeAsString( "B", Chords[ "7" ], 2 )).toEqual( "X24242" );
+                    expect( getShapeAsString( "C", Chords[ "7" ], 3 )).toEqual( "X35353" );
+                    expect( getShapeAsString( "E", Chords[ "7" ], 6 )).toEqual( "X79797" );
+
+                    // "E" shapes
+                    expect( getShapeAsString( "F", Chords[ "7" ], 1 )).toEqual( "131211" );
+                    expect( getShapeAsString( "F#", Chords[ "7" ], 2 )).toEqual( "242322" );
+                    expect( getShapeAsString( "G", Chords[ "7" ], 3 )).toEqual( "353433" );
+                });
+
+                it( "Should calculate common major seventh chords", () => {
+                    // "A" shapes
+                    expect( getShapeAsString( "A#", Chords[ "major 7" ], 1 )).toEqual( "X13231" );
+                    expect( getShapeAsString( "B", Chords[ "major 7" ], 2 )).toEqual( "X24342" );
+                    expect( getShapeAsString( "C", Chords[ "major 7" ], 3 )).toEqual( "X35453" );
+                    expect( getShapeAsString( "E", Chords[ "major 7" ], 6 )).toEqual( "X79897" );
+
+                    // "E" shapes
+                    expect( getShapeAsString( "F", Chords[ "major 7" ], 1 )).toEqual( "132211" );
+                    expect( getShapeAsString( "F#", Chords[ "major 7" ], 2 )).toEqual( "243322" );
+                    expect( getShapeAsString( "G", Chords[ "major 7" ], 3 )).toEqual( "354433" );
+                });
+
+                it( "Should calculate common minor seventh chords", () => {
+                    // "A" shapes
+                    expect( getShapeAsString( "A#", Chords[ "minor 7" ], 1 )).toEqual( "X13121" );
+                    expect( getShapeAsString( "B", Chords[ "minor 7" ], 2 )).toEqual( "X24232" );
+                    expect( getShapeAsString( "C", Chords[ "minor 7" ], 3 )).toEqual( "X35343" );
+                    expect( getShapeAsString( "E", Chords[ "minor 7" ], 6 )).toEqual( "X79787" );
+
+                    // "E" shapes
+                    expect( getShapeAsString( "F", Chords[ "minor 7" ], 1 )).toEqual( "131111" );
+                    expect( getShapeAsString( "F#", Chords[ "minor 7" ], 2 )).toEqual( "242222" );
+                    expect( getShapeAsString( "G", Chords[ "minor 7" ], 3 )).toEqual( "353333" );
+                });
             });
 
             it( "Should calculate common power chord shapes", () => {
@@ -59,6 +125,32 @@ describe( "Chord utility", () => {
                 expect( getShapeAsString( "E", Chords[ "5" ], 2 )).toEqual( "XX245X" );
                 expect( getShapeAsString( "E", Chords[ "5" ], 5 )).toEqual( "XXXX57" );
                 expect( getShapeAsString( "E", Chords[ "5" ], 7 )).toEqual( "X799XX" );
+            });
+
+            it( "Should calculate well-known shapes", () => {
+                expect( getShapeAsString( "A", Chords[ "major add 9" ], 0 )).toEqual( "X02420" );
+                expect( getShapeAsString( "E", Chords[ "7#9" ], 6 )).toEqual( "X7678X" );
+            });
+
+            it( "Should omit thumb-over fingering when thumb mode is disabled", () => {
+                // assert thumb-over fingering is provided when thumb mode is enabled
+                expect( getShapeAsString( "G", Chords[ "6" ], 3 )).toEqual( "35545X" );
+                // assert it isn't provided when thumb mode is disabled
+                expect( getShapeAsString( "G", Chords[ "6" ], 3, { thumb: false, beginner: false } )).toEqual( "XX5757" );
+            });
+
+            it( "Should omit chords with wide stretches when beginner mode is active", () => {
+                // assert advanced stretch is provided to non-beginners
+                expect( getShapeAsString( "A", Chords[ "major 7 b5" ], 8 )).toEqual( "X1211X911" );
+                expect( getShapeAsString( "E", Chords[ "6" ], 5 )).toEqual( "X7969X" );
+                expect( getShapeAsString( "G#", Chords[ "suspended" ], 0 )).toEqual( "4411XX" );
+                
+                // and isn't provided to beginners
+                const options = { thumb: true, beginner: true };
+
+                expect( getShapeAsString( "C#", Chords[ "minor 7 add 9" ], 0, options )).toBeNull();
+                expect( getShapeAsString( "E", Chords[ "6" ], 5, options )).toEqual( "X766X7" );
+                expect( getShapeAsString( "G#", Chords[ "suspended" ], 0, options )).toEqual( "44XX44" );
             });
         });
 
@@ -84,28 +176,6 @@ describe( "Chord utility", () => {
                 expect( shapeToString( getChordShape( openDmTuning, "D", Chords.minor, 0 ))).toEqual( "000000" );
                 expect( shapeToString( getChordShape( openDmTuning, "G", Chords.major, 2 ))).toEqual( "555655" );
             });
-        });
-
-        it( "Should calculate well-known shapes", () => {
-            expect( getShapeAsString( "A", Chords[ "major add 9" ], 0 )).toEqual( "X02420" );
-            expect( getShapeAsString( "E", Chords[ "7#9" ], 6 )).toEqual( "X7678X" );
-        });
-
-        it( "Should omit thumb-over fingering when thumb mode is disabled", () => {
-            // assert thumb-over fingering is provided when thumb mode is enabled
-            expect( getShapeAsString( "G", Chords[ "6" ], 3 )).toEqual( "35545X" );
-            // assert it isn't provided when thumb mode is disabled
-            expect( getShapeAsString( "G", Chords[ "6" ], 3, { thumb: false, beginner: false } )).toEqual( "XX5757" );
-        });
-
-        it( "Should omit chords with wide stretches when beginner mode is active", () => {
-            // assert advanced stretch is provided to non-beginners
-            expect( getShapeAsString( "E", Chords[ "major add 9" ], 7 )).toEqual( "1211911XX" );
-            expect( getShapeAsString( "E", Chords[ "6" ], 5 )).toEqual( "X7969X" );
-            
-            // and isn't provided to beginners
-            expect( getShapeAsString( "E", Chords[ "6" ], 5, { thumb: true, beginner: true } )).toEqual( "X766X7" );
-            expect( getShapeAsString( "E", Chords[ "major add 9" ], 7 )).toEqual( "1211911XX" );
         });
     });
 });

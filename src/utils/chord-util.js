@@ -233,25 +233,33 @@ function hasEnoughFingers( tuningIntervals, shape, frettedPositions, minFret, op
             return false;
         }
 
-        // using all 4 fingers across a 4-fret span (e.g. X21402) leaves
-        // no arch to keep an open string ringing clearly
-        if ( frettedPositions.length === 4 && span >= 3 && hasOpenString ) {
-            return false;
-        }
-
         // beginners may find a 4-fret span using all 4 fingers too cramped
         // unless it's a compact 3-fret span (e.g. X7665X or XX2434)
-        if ( options.beginner && frettedPositions.length === 4 && span >= 3 ) {
+        
+        if ( options.beginner && /* frettedPositions.length === 4 && */ span >= 3 ) {
             return false;
         }
 
-        // stretching 3+ frets (e.g., fret 2 to 4) collapses finger arch,
-        // making it nearly impossible to keep an open string ringing cleanly between fretted strings
-        if ( span >= 2 && minFret >= 2 && hasOpenString ) {
+        if ( hasOpenString ) {
+            // using all 4 fingers across a 4-fret span (e.g. X21402) leaves
+            // no arch to keep an open string ringing clearly
+            if ( frettedPositions.length === 4 && span >= 3 ) {
+                return false;
+            }
+
             const firstFretted = frettedPositions[ 0 ].string;
             const lastFretted = frettedPositions[ frettedPositions.length - 1 ].string;
-            for ( let s = firstFretted + 1; s < lastFretted; s++ ) {
-                if ( shape[ s ] === 0 ) {
+            const hasTrappedOpen = shape.slice( firstFretted + 1, lastFretted ).includes( 0 );
+
+            if ( hasTrappedOpen ) {
+                const lowestFretCount = frettedPositions.filter( p => p.fret === minFret ).length;
+                if ( lowestFretCount > 1 && frettedPositions.length >= 4 && span >= 2 ) {
+                    return false; // index finger barring minFret mutes inner open strings
+                }
+                // stretching 3+ frets (e.g., fret 2 to 4) collapses finger arch, which makes it
+                // nearly impossible to keep an open string ringing cleanly between fretted strings
+            
+                if ( span >= 2 && minFret >= 2 ) {
                     return false;
                 }
             }
