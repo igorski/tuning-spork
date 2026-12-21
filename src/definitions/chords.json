@@ -23,5 +23,5 @@
     "minor 9": [0, 2, 3, 7, 11],
     "minor 11": [0, 3, 5, 7, 10],
     "suspended": [0, 5, 7 ],
-    "suspended 2nd": [0, 2, 7]
+    "suspended 2": [0, 2, 7]
 }

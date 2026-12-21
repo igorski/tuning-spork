@@ -21,8 +21,11 @@
  * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 <template>
-    <div class="chord-overlay">
-        <h2 class="chord-name">{{ chord.name }}</h2>
+    <div
+        class="chord-overlay"
+        @click="closeOverlay()"
+    >
+        <h2 class="chord-overlay__name">{{ chord.name }}</h2>
         <button
             class="close-button"
             type="button"
@@ -39,26 +42,37 @@
                 :first-fret="shape.firstFret"
                 :fretted-notes="shape.frettedNotes"
                 :visible-frets="visibleFrets"
-                class="chord-shape"
+                class="chord-overlay__shape"
             />
         </div>
-        <p v-else
-           class="description"
+        <p
+            v-else
+            class="chord-overlay__description"
         >
             Could not resolve shapes for {{ chord.name }} for {{ instrumentType }} in {{ tuning.name }} tuning.
             This is either due to the tuning require an impossible chord shape or this application
             requiring further development.
         </p>
+        <div class="chord-overlay__info">
+            <div class="chord-overlay__info-entry">
+                <span class="chord-overlay__info-entry-name">Notes: </span>
+                <span>{{ chord.notes.join( ", " ) }}</span>
+            </div>
+            <div class="chord-overlay__info-entry">
+                <span class="chord-overlay__info-entry-name">Degrees: </span>
+                <span>{{ degrees.join( ", " ) }}</span>
+            </div>
+        </div>
     </div>
 </template>
 
 <script>
-import { mapState } from "vuex";
+import { mapState, mapGetters } from "vuex";
 import { getChordShape } from "@/utils/chord-util";
 import ChordShape from "./chord-shape.vue";
 
 // the frets from which we will start calculating our chords (0 = open chord)
-const STARTING_FRETS = [ 0, 2, 4, 6, 8, 10 ];
+const STARTING_FRETS = [ 0, 1, 2, 4, 6, 8, 10 ];
 
 export default {
     emits: [ "close" ],
@@ -84,6 +98,9 @@ export default {
             "settings",
             "tuning",
         ]),
+        ...mapGetters([
+            "availableScaleNotes",
+        ]),
         sortedShapes() {
             // lower frets first
             return [ ...this.shapes ].sort(( a, b ) => {
@@ -91,6 +108,9 @@ export default {
                 if ( a.firstFret > b.firstFret ) return 1;
                 return 0;
             });
+        },
+        degrees() {
+            return this.chord.notes.map( note => this.availableScaleNotes.indexOf( note ) + 1 );
         },
     },
     mounted() {
@@ -107,15 +127,11 @@ export default {
                 const shape = getChordShape( tuning, rootNote, intervals, fret, { thumb, beginner });
                 if ( shape ) {
                     // omit duplicates
-                    const shapeId = shape.join( "|" );
+                    const shapeId = shape.frettedNotes.join( "|" );
                     if ( this.shapes.find( compare => compare.frettedNotes.join( "|" ) === shapeId )) {
                         return;
                     }
-                    this.shapes.push({
-                        frettedNotes: shape,
-                        firstFret: Math.min( ...shape.filter( fret => fret !== null )),
-                        firstString: shape.reduce(( acc, fret, idx ) => fret !== null && acc === -1 ? idx : acc, -1 ),
-                    });
+                    this.shapes.push( shape );
                 }
             });
         },
@@ -136,19 +152,36 @@ export default {
     color: variables.$color-5;
     z-index: variables.$z-index-chords;
     text-align: center;
-}
 
-.chord-name {
-    padding-bottom: variables.$spacing-medium;
-}
+    &__name {
+        padding-bottom: variables.$spacing-medium;
+    }
 
-.chord-shape {
-    display: inline-block;
-    margin: variables.$spacing-medium variables.$spacing-large (variables.$spacing-large * 2);
-}
+    &__info {
+        width: fit-content;
+        padding: 0 variables.$spacing-xlarge;
+        margin: variables.$spacing-medium 0;
+        
+        &-entry {
+            display: flex;
+            justify-content: space-between;
 
-.description {
-    padding: 0 variables.$spacing-small;
+            &-name {
+                font-weight: bold;
+                text-align: left;
+                width: 80px;
+            }
+        }
+    }
+
+    &__shape {
+        display: inline-block;
+        margin: variables.$spacing-large variables.$spacing-large 0;
+    }
+
+    &__description {
+        padding: 0 variables.$spacing-small;
+    }
 }
 
 .close-button {
@@ -166,7 +199,7 @@ export default {
         transform: translate(-50%, -50%);
         border: 3px solid variables.$color-3;
         border-radius: variables.$spacing-medium;
-        @include mixins.noEvents();
+        @include mixins.noSelect();
     }
 }
 
@@ -181,10 +214,10 @@ export default {
         padding: 0 variables.$spacing-medium;
         overflow-y: auto;
         @include mixins.boxSize();
-    }
 
-    .chord-shape {
-        margin-right: variables.$spacing-large;
+        &__shape {
+            margin-right: variables.$spacing-large;
+        }
     }
 
     .close-button {

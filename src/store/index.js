@@ -74,7 +74,7 @@ export const createState = ( partialState = {}) => ({
     chordOptions: {
         power: false,
         basic: true,
-        extended: false,
+        extended: true,
     },
     settings: {
         thumb: true,

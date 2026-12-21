@@ -21,8 +21,48 @@
  * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 <template>
-    <div>
-        <div class="fretboard">
+    <div class="fretboard-viewer">
+        <div class="fretboard-viewer__header">
+            <div
+                v-if="isScaleViewer"
+                class="fretboard-viewer__info"
+            >
+                <h2 class="fretboard-viewer__info-title">{{ scaleName }}</h2>
+                <h3 v-if="scaleAltNames" class="fretboard-viewer__info-alt-title">
+                    Also known as: <span class="fretboard-viewer__info-alt-names">{{ scaleAltNames }}</span>
+                </h3>
+            </div>
+            <div class="fretboard-viewer__options">
+                <div class="fretboard-viewer__options-option">
+                    <label>View</label>
+                    <model-select
+                        :options="availableViewOptions"
+                        v-model="selectedViewOption"
+                        class="fretboard-viewer__options-select button-styled large"
+                    />
+                </div>
+                <div
+                    v-if="!isMobile"
+                    class="fretboard-viewer__options-option"
+                >
+                    <label class="large">Amount of frets</label>
+                    <model-select
+                        :options="availableFretAmounts"
+                        v-model="selectedFretAmount"
+                        class="fretboard-viewer__options-select button-styled small-list"
+                    />
+                </div>
+                <div class="fretboard-viewer__options-option">
+                    <label>Start fret</label>
+                    <model-select
+                        :options="availableStartFrets"
+                        v-model="selectedStartFret"
+                        class="fretboard-viewer__options-select button-styled small-list"
+                    />
+                </div>
+            </div>
+        </div>
+        <div class="fretboard-viewer__fretboard">
             <string-viewer
                 v-for="( note, index ) in tuning.strings"
                 :key="`string_${index}`"
@@ -32,56 +72,21 @@
                 :start-fret="startFret"
             />
         </div>
-        <div class="fretboard-info">
-        <div
-            v-if="isScaleViewer"
-            class="fretboard-scale-info"
-        >
-            <h2 class="fretboard-scale-info__title">{{ scaleName }}</h2>
-            <h3 v-if="scaleAltNames" class="fretboard-scale-info__alt-title">Also known as: <span class="fretboard-scale-info__alt-names">{{ scaleAltNames }}</span></h3>
-        </div>
-        <div class="fretboard-view-options">
-            <div class="fretboard-view-options__option">
-                <label class="small">View</label>
-                <model-select
-                    :options="availableViewOptions"
-                    v-model="selectedViewOption"
-                    class="fretboard-view-options__option-select large"
-                />
-            </div>
-            <div
-                v-if="!isMobile"
-                class="fretboard-view-options__option"
-            >
-                <label class="large">Amount of frets</label>
-                <model-select
-                    :options="availableFretAmounts"
-                    v-model="selectedFretAmount"
-                    class="fretboard-view-options__option-select small-list"
-                />
-            </div>
-            <div class="fretboard-view-options__option">
-                <label class="small">Start fret</label>
-                <model-select
-                    :options="availableStartFrets"
-                    v-model="selectedStartFret"
-                    class="fretboard-view-options__option-select small-list"
-                />
-            </div>
-        </div>
-    </div>
+        <chord-list v-if="isScaleViewer" />
     </div>
 </template>
 
 <script>
 import { mapState, mapGetters, mapMutations } from "vuex";
 import { ModelSelect } from "vue-search-select";
+import ChordList from "@/components/chord-list.vue";
 import { VIEW_OPTIONS } from "@/definitions/types";
 import { mapSelectOptions } from "@/utils/select-util";
 import StringViewer from "./string-viewer.vue";
 
 export default {
     components: {
+        ChordList,
         ModelSelect,
         StringViewer,
     },
@@ -159,6 +164,9 @@ export default {
             "setFretAmount",
             "setStartFret",
         ]),
+        setMode( mode ) {
+            this.mode = mode;
+        },
     }
 };
 </script>
@@ -168,66 +176,72 @@ export default {
 @use "@/styles/_variables";
 @use "@/styles/ui";
 
-.fretboard {
-    width: 100%;
-    padding: variables.$spacing-medium variables.$spacing-small 0 0;
-    // background-color: variables.$color-5;
-    @include mixins.boxSize();
-    @include mixins.noSelect();
+.fretboard-viewer {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: stretch;
+    border-right: 1px solid variables.$color-5;
 
-    @include mixins.large() {
-        padding: variables.$spacing-medium variables.$spacing-medium 0 variables.$spacing-medium;
-    }
+    &__info {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0 0 variables.$spacing-medium;
 
-    &-scale-info {
-        padding: variables.$spacing-small 0;
-
-        &__title {
+        &-title {
             margin: 0;
             color: variables.$color-2;
         }
 
-        &__alt-title {
+        &-alt-title {
             margin: 0;
         }
 
-        &__alt-names {
+        &-alt-names {
             font-style: italic;
             color: variables.$color-3;
         }
-
-        @include mixins.large() {
-            padding-left: variables.$spacing-large;
-        }
     }
 
-    &-view-options {
-        margin-top: variables.$spacing-medium;
+    &__options {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: variables.$spacing-medium;
+        padding: variables.$spacing-medium 0;
+        border-top: 1px solid variables.$color-5;
+        border-bottom: 1px solid variables.$color-5;
 
-        &__option {
-            display: inline;
-            margin-right: variables.$spacing-medium;
-            max-width: 240px;
+        &-option {
+            display: flex;
+            align-items: center;
+            width: stretch;
+            max-width: 200px;
 
             label {
                 margin-right: variables.$spacing-medium;
             }
 
-            .small {
-                width: 100px;
-            }
-
             .large {
                 max-width: 140px;
             }
-
-            &-select {
-                @include ui.selectField();
-            }
         }
 
+        &-select {
+            @include ui.selectField();
+        }
+    }
+
+    &__fretboard {
+        width: 100%;
+        padding: variables.$spacing-medium variables.$spacing-small 0 0;
+        // background-color: variables.$color-5;
+        @include mixins.boxSize();
+        @include mixins.noSelect();
+
         @include mixins.large() {
-            padding-left: variables.$spacing-large;
+            padding: variables.$spacing-medium variables.$spacing-medium 0 variables.$spacing-medium;
         }
     }
 }

@@ -61,11 +61,13 @@ export const isPowerChord = chord => {
  * @param {number[]} intervals of the chord to shape (entry from chords.json)
  * @param {number?} startFret index of the fret from where the shape should be constructed, this
  *                  is used as a starting point, a fitting shape can be found only at a higher fret
- * @param {{
- *            thumb: boolean,
- *            beginner: boolean,
- *        }} options to acommodate for more comfortable shapes with less stretches
- * @returns {number[]}
+ * @param {{ thumb: boolean, beginner: boolean }} options to acommodate for more comfortable shapes with less stretches
+ * 
+ * @returns {{
+ *     frettedNotes: number[],
+ *     firstFret: number,
+ *     firstString: string,
+ * } | null}
  */
 export const getChordShape = ( tuning, rootNote, intervals, startFret = 0, options = { thumb: true, beginner: false }) => {
     if ( tuning.length > 6 ) {
@@ -119,7 +121,13 @@ export const getChordShape = ( tuning, rootNote, intervals, startFret = 0, optio
     }
     results.sort(( a, b ) => scoreShape( tuningIntervals, b, startFret ) - scoreShape( tuningIntervals, a, startFret ));
 
-    return results[ 0 ];
+    const frettedNotes = results[ 0 ];
+
+    return {
+        frettedNotes,
+        firstFret: Math.min( ...frettedNotes.filter( fret => fret !== null )),
+        firstString: frettedNotes.reduce(( acc, fret, idx ) => fret !== null && acc === -1 ? idx : acc, -1 ),
+    };
 };
 
 export const shapeToString = shape => shape.map( fret => fret !== null ? fret : "X" ).join( "" );
@@ -132,10 +140,7 @@ export const shapeToString = shape => shape.map( fret => fret !== null ? fret : 
  * @param {number} rootIndex 
  * @param {Set<number>} targetNotes 
  * @param {number} maxSpan 
- * @param {{
- *            thumb: boolean,
- *            beginner: boolean,
- *        }} options
+ * @param {{ thumb: boolean, beginner: boolean }} options
  * @returns {boolean}
  */
 function isValidChord( tuningIntervals, shape, rootIndex, targetNotes, maxSpan, options ) {

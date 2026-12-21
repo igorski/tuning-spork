@@ -6,6 +6,7 @@ $mobile-width: 685px; // the threshold below which we start to use the mobile vi
 $tight-width: 1099px;
 
 // spacings
+$spacing-xxsmall: 2px;
 $spacing-xsmall: 4px;
 $spacing-small: 7px;
 $spacing-medium: 14px;
@@ -18,6 +19,7 @@ $toggle-width: 55px;
 $scale-selector-width: 325px;
 $configuration-height: 166px; // on ideal screen
 $mobile-configuration-height: 45px;
+$chord-shape-height: 125px;
 
 $ideal-width: #{$app-width + $scale-selector-width};
 $app-ideal-top-margin: $spacing-medium;

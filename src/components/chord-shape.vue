@@ -21,9 +21,9 @@
  * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 <template>
-    <div class="chord-wrapper">
+    <div class="chord-shape">
         <div
-            class="fretboard"
+            class="chord-shape__fretboard"
             :style="{
                 height: `${25 * visibleFretRange.length}px`,
             }"
@@ -34,18 +34,24 @@
                 :style="{
                     left: `${stringIndex / strings.length * 100}%`,
                 }"
-                class="string"
+                class="chord-shape__fretboard-string"
             >
-                <span class="note-name">{{ note }}</span>
+                <span class="chord-shape__fretboard-string-note">{{ note }}</span>
                 <div
                     v-for="( fret, fretIndex ) in visibleFretRange"
                     :key="fret"
-                    class="fret-marker"
+                    class="chord-shape__fretboard-fret-marker"
                     :style="{ top: `{fret / frets * 100}%`}"
                 >
                     {{ stringIndex >= firstString && frettedNotes[ stringIndex ] === fret ? fret : fretIndex === 0 && typeof frettedNotes[ stringIndex ] !== "number" ? "x" : "" }}
                 </div>
             </div>
+            <span
+                v-if="shapeName"
+                class="chord-shape__name"
+            >
+                {{ shapeName }}
+            </span>
         </div>
     </div>
 </template>
@@ -60,6 +66,10 @@ export default {
         frettedNotes: {
             type: Array,
             required: true
+        },
+        name: {
+            type: String,
+            default: "",
         },
         // the starting fret position for which the shape was rendered
         firstFret: {
@@ -79,6 +89,12 @@ export default {
         ...mapState([
             "tuning",
         ]),
+        shapeName() {
+            if ( !this.name ) {
+                return "";
+            }
+            return this.name.split( " " ).map( part => part.length > 3 ? part.substr( 0, 3 ) : part ).join( "" );
+        },
         strings() {
             return [ ...this.tuning.strings ].reverse();
         },
@@ -99,50 +115,62 @@ export default {
 
 $fretMargin: variables.$spacing-small;
 
-.chord-wrapper {
+.chord-shape {
     display: inline-block;
-    width: 120px;
+    min-width: 120px;
     vertical-align: top;
     text-align: center;
     padding-bottom: variables.$spacing-medium;
-}
 
-.fretboard {
-    position: relative;
-    display: block;
-    border-right: 1px solid grey;
-    border-radius: variables.$spacing-medium;
-    background-color: variables.$color-5;
-    @include mixins.boxSize();
-    @include mixins.noSelect();
-}
+    &__fretboard {
+        position: relative;
+        display: block;
+        border-right: 1px solid grey;
+        border-radius: variables.$spacing-medium;
+        background-color: variables.$color-5;
+        @include mixins.boxSize();
+        @include mixins.noSelect();
 
-.string {
-    position: absolute;
-    color: variables.$color-text;
-    font-weight: bold;
-    width: 10px;
-    height: 100%;
-    top: 0;
-    border-left: 1px solid grey;
+        &-string {
+            position: absolute;
+            color: variables.$color-text;
+            font-weight: bold;
+            width: 10px;
+            height: 100%;
+            top: 0;
+            border-left: 1px solid grey;
 
-    &:first-of-type {
-        border: none;
+            &:first-of-type {
+                border: none;
+            }
+
+            &-note {
+                position: absolute;
+                top: -(variables.$spacing-large);
+                font-weight: bold;
+                font-size: 80%;
+            }
+        }
+
+        &-fret-marker {
+            display: block;
+            width: 20px;
+            height: 20px;
+            font-size: 90%;
+            margin-top: $fretMargin;
+        }
     }
-}
 
-.note-name {
-    position: absolute;
-    top: -(variables.$spacing-large);
-    font-weight: bold;
-    font-size: 80%;
-}
-
-.fret-marker {
-    display: block;
-    width: 20px;
-    height: 20px;
-    font-size: 90%;
-    margin-top: $fretMargin;
+    &__name {
+        position: absolute;
+        top: #{variables.$chord-shape-height - variables.$spacing-large - variables.$spacing-xsmall};
+        right: variables.$spacing-small;
+        font-weight: bold;
+        font-size: 90%;
+        background-color: variables.$color-1;
+        color: variables.$color-2;
+        border-radius: variables.$spacing-medium;
+        padding: variables.$spacing-xxsmall variables.$spacing-small;
+    }
 }
 </style>

@@ -14,7 +14,7 @@ describe( "Chord utility", () => {
 
         function getShapeAsString( root, scale, startFret, options = { thumb: true, beginner: false }) {
             const shape = getChordShape( standardTuning, root, scale, startFret, options );
-            return shape ? shapeToString( shape ) : null;
+            return shape ? shapeToString( shape.frettedNotes ) : null;
         }
         
         describe( "And using standard tuning", () => {
@@ -158,23 +158,23 @@ describe( "Chord utility", () => {
             it( "Should calculate common power chord shapes in drop D tuning", () => {
                 const dropDtuning = Tunings.find( tuning => tuning.type === "guitar" && tuning.name === "Drop D" ).strings;
 
-                expect( shapeToString( getChordShape( dropDtuning, "D", Chords[ "5" ], 0 ))).toEqual( "000XXX" );
-                expect( shapeToString( getChordShape( dropDtuning, "D", Chords[ "5" ], 5 ))).toEqual( "X577XX" );
-                expect( shapeToString( getChordShape( dropDtuning, "E", Chords[ "5" ], 2 ))).toEqual( "222XXX" );
+                expect( shapeToString( getChordShape( dropDtuning, "D", Chords[ "5" ], 0 ).frettedNotes )).toEqual( "000XXX" );
+                expect( shapeToString( getChordShape( dropDtuning, "D", Chords[ "5" ], 5 ).frettedNotes )).toEqual( "X577XX" );
+                expect( shapeToString( getChordShape( dropDtuning, "E", Chords[ "5" ], 2 ).frettedNotes )).toEqual( "222XXX" );
             });
 
             it( "Should calculate common common open chords in open tunings", () => {
                 const openDTuning = Tunings.find( tuning => tuning.type === "guitar" && tuning.name === "Open D" ).strings;
 
-                expect( shapeToString( getChordShape( openDTuning, "D", Chords.major, 0 ))).toEqual( "000000" );
-                expect( shapeToString( getChordShape( openDTuning, "D", Chords.minor, 0 ))).toEqual( "000303" );
-                expect( shapeToString( getChordShape( openDTuning, "G", Chords.major, 2 ))).toEqual( "555555" );
+                expect( shapeToString( getChordShape( openDTuning, "D", Chords.major, 0 ).frettedNotes )).toEqual( "000000" );
+                expect( shapeToString( getChordShape( openDTuning, "D", Chords.minor, 0 ).frettedNotes )).toEqual( "000303" );
+                expect( shapeToString( getChordShape( openDTuning, "G", Chords.major, 2 ).frettedNotes )).toEqual( "555555" );
 
                 const openDmTuning = Tunings.find( tuning => tuning.type === "guitar" && tuning.name === "Open D minor" ).strings;
 
-                expect( shapeToString( getChordShape( openDmTuning, "D", Chords.major, 0 ))).toEqual( "000100" );
-                expect( shapeToString( getChordShape( openDmTuning, "D", Chords.minor, 0 ))).toEqual( "000000" );
-                expect( shapeToString( getChordShape( openDmTuning, "G", Chords.major, 2 ))).toEqual( "555655" );
+                expect( shapeToString( getChordShape( openDmTuning, "D", Chords.major, 0 ).frettedNotes )).toEqual( "000100" );
+                expect( shapeToString( getChordShape( openDmTuning, "D", Chords.minor, 0 ).frettedNotes )).toEqual( "000000" );
+                expect( shapeToString( getChordShape( openDmTuning, "G", Chords.major, 2 ).frettedNotes )).toEqual( "555655" );
             });
         });
     });
