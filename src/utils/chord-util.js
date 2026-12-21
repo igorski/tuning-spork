@@ -54,16 +54,17 @@ export const isPowerChord = chord => {
 };
 
 /**
- * Calculates the closest chord shape for provided root name and start fret in the provided tuning
+ * Calculates the closest chord shape for provided root note and start fret in the provided tuning
  * 
- * @param {string[]} tuning of the guitar (see string entry from tunings.json)
+ * @param {string[]} tuning of the guitar (see strings entry from tunings.json)
  * @param {string} rootNote 
  * @param {number[]} intervals of the chord to shape (entry from chords.json)
- * @param {number?} startFret index of the fret where the shape should be constructed
+ * @param {number?} startFret index of the fret from where the shape should be constructed, this
+ *                  is used as a starting point, a fitting shape can be found only at a higher fret
  * @param {{
  *            thumb: boolean,
  *            beginner: boolean,
- *        }}
+ *        }} options to acommodate for more comfortable shapes with less stretches
  * @returns {number[]}
  */
 export const getChordShape = ( tuning, rootNote, intervals, startFret = 0, options = { thumb: true, beginner: false }) => {
@@ -193,7 +194,7 @@ function isValidChord( tuningIntervals, shape, rootIndex, targetNotes, maxSpan, 
         if ( hasOpenString && maxFret > 4 ) {
             return false;
         }
-        if ( !hasEnoughFingers( tuningIntervals, shape, frettedPositions, minFret, options )) {
+        if ( !canBeFretted( tuningIntervals, shape, frettedPositions, minFret, options )) {
             return false;
         }
     }
@@ -201,8 +202,7 @@ function isValidChord( tuningIntervals, shape, rootIndex, targetNotes, maxSpan, 
 }
 
 /**
- * Asserts provided shape doesn't exceed the amount of fingers
- * a human would need to fret it
+ * Asserts provided shape can be fretted by the average human
  * 
  * @param {string[]} tuningIntervals
  * @param {number[]} shape 
@@ -214,7 +214,7 @@ function isValidChord( tuningIntervals, shape, rootIndex, targetNotes, maxSpan, 
  *        }} options
  * @returns {boolean}
  */
-function hasEnoughFingers( tuningIntervals, shape, frettedPositions, minFret, options ) {
+function canBeFretted( tuningIntervals, shape, frettedPositions, minFret, options ) {
     const maxFret = Math.max( ...frettedPositions.map( p => p.fret ));
     const span = maxFret - minFret;
     const hasOpenString = shape.includes( 0 );
@@ -233,7 +233,7 @@ function hasEnoughFingers( tuningIntervals, shape, frettedPositions, minFret, op
             return false;
         }
 
-        // beginners may find a 4-fret span using all 4 fingers too cramped
+        // beginners may find a 4-fret span using all 4 fingers too difficult
         // unless it's a compact 3-fret span (e.g. X7665X or XX2434)
         
         if ( options.beginner && /* frettedPositions.length === 4 && */ span >= 3 ) {
