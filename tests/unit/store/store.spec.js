@@ -116,6 +116,16 @@ describe( "Vuex store", () => {
             expect( state.scaleName ).toEqual( "ionian" );
         });
 
+        it( "should be able to set the selected chord", () => {
+            const state = createState();
+
+            const mockChord = { name: "C5" };
+
+            mutations.setSelectedChord( state, mockChord );
+
+            expect( state.selectedChord ).toEqual( mockChord );
+        });
+
         it( "should be able to update known settings", () => {
             const state = createState({ settings: { thumb: false, beginner: false } });
 
