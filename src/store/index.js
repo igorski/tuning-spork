@@ -25,10 +25,14 @@ import Scales from "@/definitions/scales.json";
 import Tunings from "@/definitions/tunings.json";
 import { APP_MODES, INSTRUMENT_TYPES, VIEW_OPTIONS } from "@/definitions/types";
 import { store, retrieve } from "@/utils/storage-util";
+import { getChordShape } from "@/utils/chord-util";
 import { ucFirst } from "@/utils/string-util";
 
 // reverse the string order
 const TUNINGS = Tunings.filter( t => ({ ...t, strings: t.strings.reverse() }));
+
+// the frets from which we will start calculating our chords (0 = open chord)
+const STARTING_FRETS = [ 0, 1, 2, 4, 6, 8, 10 ];
 
 const STORED_SETTINGS = "Settings"; 
 
@@ -145,6 +149,7 @@ export default {
             // whether all known Chords have notes that fit with the scale
 
             const scaleNotes = getters.availableScaleNotes;
+            const tuning = [ ...state.tuning.strings ].reverse()
 
             for ( let noteIndex = 0; noteIndex < intervals.length; ++noteIndex ) {
                 const note = scaleNotes[ noteIndex ];
@@ -169,7 +174,24 @@ export default {
                             return;
                         }
                     }
-                    out.push({ name: `${note} ${chordName}`, intervals: semitones, notes: chordNotes });
+                    out.push({
+                        name: `${note} ${chordName}`,
+                        intervals: semitones,
+                        notes: chordNotes,
+                        shapes: STARTING_FRETS.reduce(( acc, fret ) => {
+                            const shape = getChordShape(
+                                tuning, note, semitones, fret, { thumb: state.settings.thumb, beginner: state.settings.beginner }
+                            );
+                            if ( shape ) {
+                                const shapeId = shape.frettedNotes.join( "|" );
+                                if ( acc.find( compare => compare.frettedNotes.join( "|" ) === shapeId )) {
+                                    return acc; // omit duplicates
+                                }
+                                acc.push( shape );
+                            }
+                            return acc;
+                        }, [])
+                    });
                 });
             }
             return out;

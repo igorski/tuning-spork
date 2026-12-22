@@ -4,6 +4,11 @@ import store, { createState } from "@/store";
 
 const { getters, mutations, actions } = store;
 
+const mockGetChordShape = vi.fn();
+vi.mock( "@/utils/chord-util", () => ({
+    getChordShape: vi.fn(( ...args ) => mockGetChordShape( ...args )),
+}));
+
 const mockStore = vi.fn();
 const mockRetrieve = vi.fn();
 vi.mock( "@/utils/storage-util", () => ({
@@ -57,6 +62,20 @@ describe( "Vuex store", () => {
             expect( getters.availableScaleNotes( state )).toEqual([
                 "C", "D", "D#", "F", "G", "G#", "A#"
             ]);
+        });
+
+        it( "should be able to retrieve the chords for a scale, reflecting the selected key and tuning", () => {
+            const state = createState({ scaleId: "minor", key: "E" });
+
+            const chords = getters.availableScaleChords( state, {
+                availableScaleNotes: getters.availableScaleNotes( state ),
+                availableStringAmountsForCurrentInstrument: getters.availableStringAmountsForCurrentInstrument( state ),
+            });
+
+            expect( chords ).toHaveLength( 52 );
+            expect( mockGetChordShape ).toHaveBeenCalledWith(
+                [ "E", "A", "D", "G", "B", "E" ], "E", [ 0, 2, 7 ], expect.any( Number ), state.settings,
+            );
         });
 
         it( "should be able to format the chosen key and scale using the scale name instead of id", () => {
