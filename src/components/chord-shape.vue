@@ -154,7 +154,6 @@ $fretMargin: variables.$spacing-small;
 
         &-string {
             position: absolute;
-            color: variables.$color-text;
             font-weight: bold;
             width: 10px;
             height: 100%;
@@ -170,6 +169,7 @@ $fretMargin: variables.$spacing-small;
                 top: -(variables.$spacing-large);
                 font-weight: bold;
                 font-size: 80%;
+                color: variables.$color-text;
             }
         }
 
@@ -179,6 +179,7 @@ $fretMargin: variables.$spacing-small;
             height: 20px;
             font-size: 90%;
             margin-top: $fretMargin;
+            color: variables.$color-text-contrast;
         }
     }
 

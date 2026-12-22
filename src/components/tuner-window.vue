@@ -213,6 +213,10 @@ export default {
 
 .tuner {
     @include mixins.overlay( 380px, 390px );
+    @include mixins.mobile() {
+        width: 100%;
+        height: 100%;
+    }
 
     & {
         text-align: center;
@@ -240,8 +244,8 @@ export default {
         width: fit-content;
         padding: variables.$spacing-medium variables.$spacing-large;
         background-color: variables.$color-1;
-        border: 2px solid variables.$color-3;
-        border-radius: 7px;
+        border: 1px solid variables.$color-3;
+        border-radius: variables.$spacing-small;
         margin: variables.$spacing-medium auto;
     }
 

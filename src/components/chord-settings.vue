@@ -24,59 +24,63 @@
     <section class="chord-settings">
         <fieldset class="chord-settings__group">
             <legend>Chord types</legend>
-            <div class="ui checkbox tuning-spork-checkbox">
-                <input
-                    type="checkbox"
-                    v-model="powerChords"
-                    id="powerChords"
-                    name="powerChords"
-                    data-event-power-chords-toggled
-                />
-                <label for="powerChords" class="tuning-spork-label">Power chords</label>
-            </div>
-            <!-- always show basic chords
-            <div class="ui checkbox tuning-spork-checkbox">
-                <input
-                    type="checkbox"
-                    v-model="basicChords"
-                    id="basicChords"
-                    name="basicChords"
-                    data-event-basic-chords-toggled
-                />
-                <label for="basicChords" class="tuning-spork-label">Basic chords</label>
-            </div> -->
-            <div class="ui checkbox tuning-spork-checkbox">
-                <input
-                    type="checkbox"
-                    v-model="extendedChords"
-                    id="extendedChords"
-                    name="extendedChords"
-                    data-event-extended-chords-toggled
-                />
-                <label for="extendedChords" class="tuning-spork-label">Extended chords</label>
+            <div class="chord-settings__group-inputs">
+                <div class="ui checkbox tuning-spork-checkbox">
+                    <input
+                        type="checkbox"
+                        v-model="powerChords"
+                        id="powerChords"
+                        name="powerChords"
+                        data-event-power-chords-toggled
+                    />
+                    <label for="powerChords" class="tuning-spork-label">Power chords</label>
+                </div>
+                <!-- always show basic chords
+                <div class="ui checkbox tuning-spork-checkbox">
+                    <input
+                        type="checkbox"
+                        v-model="basicChords"
+                        id="basicChords"
+                        name="basicChords"
+                        data-event-basic-chords-toggled
+                    />
+                    <label for="basicChords" class="tuning-spork-label">Basic chords</label>
+                </div> -->
+                <div class="ui checkbox tuning-spork-checkbox">
+                    <input
+                        type="checkbox"
+                        v-model="extendedChords"
+                        id="extendedChords"
+                        name="extendedChords"
+                        data-event-extended-chords-toggled
+                    />
+                    <label for="extendedChords" class="tuning-spork-label">Extended chords</label>
+                </div>
             </div>
         </fieldset>
         <fieldset class="chord-settings__group">
             <legend>Settings</legend>
-            <div class="ui checkbox tuning-spork-checkbox">
-                <input
-                    type="checkbox"
-                    v-model="useThumb"
-                    id="thumb"
-                    name="thumb"
-                    data-event-use-thumb-toggled
-                />
-                <label for="thumb" class="tuning-spork-label">Thumb-over grip</label>
-            </div>
-            <div class="ui checkbox tuning-spork-checkbox">
-                <input
-                    type="checkbox"
-                    v-model="beginnerOnly"
-                    id="beginner"
-                    name="beginner"
-                    data-event-beginner-only-toggled
-                />
-                <label for="beginner" class="tuning-spork-label">Beginner shapes only</label>
+            <div class="chord-settings__group-inputs">
+                <div class="ui checkbox tuning-spork-checkbox">
+                    <input
+                        type="checkbox"
+                        v-model="useThumb"
+                        id="thumb"
+                        name="thumb"
+                        data-event-use-thumb-toggled
+                    />
+                    <label for="thumb" class="tuning-spork-label">Thumb-over grip</label>
+                </div>
+                <div class="ui checkbox tuning-spork-checkbox">
+                    <input
+                        type="checkbox"
+                        v-model="beginnerOnly"
+                        id="beginner"
+                        name="beginner"
+                        data-event-beginner-only-toggled
+                    />
+                    <label for="beginner" class="tuning-spork-label">Shorter stretches</label>
+                </div>
             </div>
         </fieldset>
     </section>
@@ -173,6 +177,23 @@ export default {
             font-weight: bold;
             padding: 0;
             margin-bottom: variables.$spacing-small;
+        }
+    }
+
+    @include mixins.mobile() {
+        flex-direction: row;
+        flex-wrap: balance;
+        border-right: none;
+        border-bottom: 1px solid variables.$color-5;
+        margin-bottom: variables.$spacing-medium;
+
+        &__group {
+            width: 100%;
+
+            &-inputs {
+                display: flex;
+                justify-content: space-between;
+            }
         }
     }
 }

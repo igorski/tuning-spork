@@ -27,19 +27,18 @@
             'chord-list--expanded': expanded,
         }"
     >
-        <chord-overlay
-            v-if="selectedChord !== null"
-            :chord="selectedChord"
-            @close="setSelectedChord( null )"
-        />
         <p
             v-if="expanded"
-            class="explanation"
+            class="chord-list__explanation"
         >
             These chords fit the chosen scale. You can use the above scale to improvise freely
             over a chord progression made of below chords.
             Click/tap the chord to view recommended fingerings for your instrument and its tuning.
         </p>
+        <h3
+            v-else
+            class="chord-list__title"
+        >Chords</h3>
         <div
             class="chord-list__wrapper"
             :class="{
@@ -64,7 +63,7 @@
                     :first-fret="chord.shapes[ 0 ].firstFret"
                     :fretted-notes="chord.shapes[ 0 ].frettedNotes"
                     class="chord-list__entry"
-                    @click="setSelectedChord( chord )"
+                    @click="handleShapeClick( chord )"
                 />
             </div>
         </div>
@@ -72,9 +71,8 @@
 </template>
 
 <script>
-import { mapState, mapGetters } from "vuex";
+import { mapState, mapGetters, mapMutations } from "vuex";
 import { isPowerChord } from "@/utils/chord-util";
-import ChordOverlay from "./chord-overlay.vue";
 import ChordSettings from "./chord-settings.vue";
 import ChordShape from "./chord-shape.vue";
 
@@ -82,7 +80,6 @@ import "semantic-ui-css/components/checkbox.min.css";
 
 export default {
     components: {
-        ChordOverlay,
         ChordSettings,
         ChordShape,
     },
@@ -92,12 +89,10 @@ export default {
             default: false,
         },
     },
-    data: () => ({
-        selectedChord: null,
-    }),
     computed: {
         ...mapState([
             "chordOptions",
+            "selectedChord",
             "tuning",
         ]),
         ...mapGetters([
@@ -122,17 +117,20 @@ export default {
         },
     },
     methods: {
-        async setSelectedChord( chord = null ) {
+        ...mapMutations([
+            "setSelectedChord",
+        ]),
+        async handleShapeClick( chord = null ) {
             if ( chord && this.selectedChord?.name === chord.name ) {
-                this.selectedChord = null;
+                this.setSelectedChord( null );
                 return;
             }
             if ( this.selectedChord ) {
                 // unset current chord to prevent pooling of chord data
-                this.selectedChord = null;
+                this.setSelectedChord( null );
                 await this.$nextTick();
             }
-            this.selectedChord = chord;
+            this.setSelectedChord( chord );
         },
     }
 };
@@ -143,28 +141,52 @@ export default {
 @use "@/styles/_variables";
 
 .chord-list {
-    padding: 0 variables.$spacing-medium;
-
     &--expanded {
         @include mixins.fluidHeight();
+    }
+
+    &__explanation {
+        width: 100%;
+        padding: 0 variables.$spacing-medium;
+        border-bottom: 1px solid variables.$color-5;
+        padding-bottom: variables.$spacing-medium;
+        margin-bottom: 0;
+    }
+
+    &__title {
+        color: variables.$color-2;
+        margin-left: variables.$spacing-medium;
+
+        @include mixins.ideal() {
+            text-align: center;
+        }
     }
 
     &__wrapper {
         &--expanded {
             display: flex;
             @include mixins.fluidHeight();
-            flex-direction: row;
 
             .chord-list__entries {
                 height: fit-content;
                 overflow-x: hidden;
                 overflow-y: auto;
+                padding: variables.$spacing-medium 0 variables.$spacing-small;
+
+                @include mixins.mobile() {
+                    justify-content: center;
+                }
+            }
+
+            @include mixins.large() {
+                flex-direction: row;
             }
         }
     }
 
     &__settings {
         max-height: stretch;
+        padding: variables.$spacing-medium variables.$spacing-medium 0;
     }
 
     &__entries {
@@ -175,7 +197,8 @@ export default {
             overflow-y: hidden;
             display: flex;
             gap: variables.$spacing-medium;
-            padding-bottom: variables.$spacing-medium;
+            padding: 0 0 variables.$spacing-medium;
+            margin: 0 variables.$spacing-medium;
         }
 
         &--expanded {

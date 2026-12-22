@@ -34,6 +34,7 @@
         >&#x2715;</button>
         <div
             v-if="sortedShapes.length"
+            class="chord-overlay__shapes"
         >
             <chord-shape
                 v-for="(shape, index) in sortedShapes"
@@ -120,8 +121,8 @@ export default {
 
 .chord-overlay {
     position: fixed;
-    background-color: rgba(255,255,255,.9);
-    color: variables.$color-5;
+    background-color: variables.$color-1;
+    color: variables.$color-2;
     z-index: variables.$z-index-chords;
     text-align: center;
 
@@ -130,9 +131,10 @@ export default {
     }
 
     &__info {
-        width: fit-content;
         padding: 0 variables.$spacing-xlarge;
         margin: variables.$spacing-medium 0;
+        border-top: 1px solid variables.$color-2;
+        padding-top: variables.$spacing-medium;
         
         &-entry {
             display: flex;
@@ -169,8 +171,7 @@ export default {
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        border: 3px solid variables.$color-3;
-        border-radius: variables.$spacing-medium;
+        cursor: pointer;
         @include mixins.noSelect();
     }
 }
@@ -183,12 +184,18 @@ export default {
         left: 0;
         width: 100%;
         height: 100%;
-        padding: 0 variables.$spacing-medium;
         overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
         @include mixins.boxSize();
 
+        &__shapes {
+            overflow-y: scroll;
+        }
+
         &__shape {
-            margin-right: variables.$spacing-large;
+            margin: variables.$spacing-large variables.$spacing-small;
         }
     }
 
@@ -198,6 +205,7 @@ export default {
         position: absolute;
         top: variables.$spacing-large;
         right: variables.$spacing-medium;
+        color: variables.$color-2;
     }
 }
 </style>

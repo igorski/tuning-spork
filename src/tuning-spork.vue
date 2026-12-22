@@ -75,7 +75,13 @@
         <div
             v-if="showBlind"
             class="tuning-spork__blind"
+            @click="setSelectedChord( null )"
         >
+            <chord-overlay
+                v-if="selectedChord !== null"
+                :chord="selectedChord"
+                @close="setSelectedChord( null )"
+            />
             <tuner-window
                 v-if="tunerOpened"
                 @close="tunerOpened = false"
@@ -88,6 +94,7 @@
 import { defineAsyncComponent } from "vue";
 import { mapActions, mapState, mapGetters, mapMutations } from "vuex";
 import ApplicationMenu from "@/components/application-menu.vue";
+import ChordOverlay from "@/components/chord-overlay.vue";
 import FretboardViewer from "@/components/fretboard-viewer.vue";
 import InstrumentSelector from "@/components/instrument-selector.vue";
 import NameMyChord from "@/components/name-my-chord.vue";
@@ -101,6 +108,7 @@ export default {
     store,
     components: {
         ApplicationMenu,
+        ChordOverlay,
         FretboardViewer,
         InstrumentSelector,
         NameMyChord,
@@ -117,14 +125,14 @@ export default {
             "appMode",
             "configurationOpened",
             "scaleSelectorOpened",
+            "selectedChord",
             "windowSize",
         ]),
         ...mapGetters([
             "isScaleViewer",
         ]),
         showBlind() {
-            // currently only the tuner appears in a modal window
-            return this.tunerOpened;
+            return this.selectedChord || this.tunerOpened;
         },
     },
     created() {
@@ -136,6 +144,7 @@ export default {
         ...mapMutations([
             "setConfigurationOpened",
             "setScaleSelectorOpened",
+            "setSelectedChord",
             "setWindowSize",
         ]),
         ...mapActions([
@@ -246,6 +255,8 @@ export default {
                 @include mixins.button();
 
                 & {
+                    background-color: variables.$color-2;
+                    color: variables.$color-1;
                     padding: variables.$spacing-medium;
                     flex: 0.5;
                     border-radius: 0;
@@ -253,7 +264,7 @@ export default {
                 }
 
                 &:first-of-type {
-                    border-right: 3px solid variables.$color-1;
+                    border-right: 1px solid variables.$color-1;
                 }
             }
         }

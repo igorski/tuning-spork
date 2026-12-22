@@ -84,7 +84,8 @@ export const createState = ( partialState = {}) => ({
         thumb: true,
         beginner: false,
     },
-    chord: [],                      // chord visualised by "Name my chord"-mode
+    chord: [], // chord visualised by "Name my chord"-mode
+    selectedChord: null, // chord object to be shown in overlay
     windowSize: {
         width: window.innerWidth,
         height: window.innerHeight
@@ -242,6 +243,9 @@ export default {
         },
         setScaleName( state, name ) {
             state.scaleName = name;
+        },
+        setSelectedChord( state, chord ) {
+            state.selectedChord = chord;
         },
         tuneString( state, { index, note }) {
             state.tuning.strings[ index ] = note;

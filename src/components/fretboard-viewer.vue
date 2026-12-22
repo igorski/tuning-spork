@@ -226,11 +226,21 @@ export default {
         @include mixins.tall() {
             justify-content: start;
         }
+
+        @include mixins.mobile() {
+            justify-content: space-around;
+        }
     }
 
     &--name-my-chord {
         flex: unset;
         min-height: unset;
+    }
+
+    &__header {
+        @include mixins.large() {
+            margin-top: variables.$spacing-medium;
+        }
     }
 
     &__info {
@@ -251,6 +261,16 @@ export default {
         &-alt-names {
             font-style: italic;
             color: variables.$color-3;
+        }
+
+        @include mixins.mobile() {
+            &-title {
+                margin-top: variables.$spacing-medium;
+            }
+
+            &-alt-title {
+                display: none;
+            }
         }
     }
 

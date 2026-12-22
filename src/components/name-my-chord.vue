@@ -24,7 +24,7 @@
     <div class="name-my-chord">
         <div
             v-if="!chord.length"
-            class="explanation"
+            class="name-my-chord__explanation"
         >
             Found a sweet soundin' chord and you're curious to know what it is called ? Just fret the strings above
             and we'll tell you what you are playing (and what scales go with it).
@@ -226,8 +226,18 @@ export default {
         color: variables.$color-3;
     }
 
+    &__explanation {
+        max-width: 600px;
+        margin: variables.$spacing-medium 0 variables.$spacing-large;
+    }
+
     &__scale-button {
         @include mixins.button();
+
+        & {
+            border-width: 1px;
+            color: variables.$color-text-contrast;
+        }
     }
 
     &__scales {
