@@ -24,6 +24,8 @@
  import { tuningToInterval } from "@/utils/interval-util";
  import Pitch from "@/utils/pitch-util";
 
+ const shapeCache = new Map(); /* <String, Object> */
+
 /**
  * Get the name of the chord described by given intervals
  *
@@ -70,6 +72,13 @@ export const isPowerChord = chord => {
  * } | null}
  */
 export const getChordShape = ( tuning, rootNote, intervals, startFret = 0, options = { thumb: true, beginner: false }) => {
+    // use cache to prevent repeated calculations
+    
+    const requestId = `[${tuning.join( "," )}]_${rootNote}_[${intervals.join( "," )}]_fr${startFret}_${JSON.stringify(options)}`;
+    if ( shapeCache.has( requestId )) {
+        return shapeCache.get( requestId );
+    }
+
     if ( tuning.length > 6 ) {
         options.thumb = false; // neck is too wide to use thumb-over grip
     }
@@ -122,12 +131,14 @@ export const getChordShape = ( tuning, rootNote, intervals, startFret = 0, optio
     results.sort(( a, b ) => scoreShape( tuningIntervals, b, startFret ) - scoreShape( tuningIntervals, a, startFret ));
 
     const frettedNotes = results[ 0 ];
-
-    return {
+    const shape = {
         frettedNotes,
         firstFret: Math.min( ...frettedNotes.filter( fret => fret !== null )),
         firstString: frettedNotes.reduce(( acc, fret, idx ) => fret !== null && acc === -1 ? idx : acc, -1 ),
     };
+    shapeCache.set( requestId, shape );
+
+    return shape;
 };
 
 export const shapeToString = shape => shape.map( fret => fret !== null ? fret : "X" ).join( "" );
