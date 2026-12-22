@@ -51,8 +51,7 @@
             class="chord-overlay__description"
         >
             Could not resolve shapes for {{ chord.name }} for {{ instrumentType }} in {{ tuning.name }} tuning.
-            This is either due to the tuning require an impossible chord shape or this application
-            requiring further development.
+            This is due to the tuning demanding a fingering impossible for a human to fret.
         </p>
         <div class="chord-overlay__info">
             <div class="chord-overlay__info-entry">
