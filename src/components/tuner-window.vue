@@ -59,9 +59,12 @@
             <button
                 type="button"
                 class="button"
-                @click="toggleListen( !listening )"
-                data-event-tuner-listen-toggled
+                :class = "{
+                    'button--active': listening,
+                }"
                 :disabled="!inputSelected"
+                data-event-tuner-listen-toggled
+                @click="toggleListen( !listening )"
             >{{ listening ? 'Stop' : 'Listen' }}</button>
         </div>
     </div>

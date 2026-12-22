@@ -21,7 +21,12 @@
  * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 <template>
-    <div class="chord-shape">
+    <div
+        class="chord-shape"
+        :class="{
+            [`chord-shape--${tuning.strings.length}`]: true,
+        }"
+    >
         <div
             class="chord-shape__fretboard"
             :style="{
@@ -115,12 +120,28 @@ export default {
 
 $fretMargin: variables.$spacing-small;
 
+@mixin applyWidth( $stringAmount ) {
+    min-width: #{$stringAmount * 20px};
+}
+
 .chord-shape {
     display: inline-block;
-    min-width: 120px;
     vertical-align: top;
     text-align: center;
     padding-bottom: variables.$spacing-medium;
+    @include applyWidth( 6 );
+
+    &--7 {
+        @include applyWidth( 7 );
+    }
+
+    &--8 {
+        @include applyWidth( 8 );
+    }
+
+    &--9 {
+        @include applyWidth( 9 );
+    }
 
     &__fretboard {
         position: relative;

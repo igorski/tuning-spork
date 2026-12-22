@@ -149,8 +149,8 @@ describe( "Vuex store", () => {
             actions.restoreSettings(({ commit }));
 
             expect( commit ).toHaveBeenCalledTimes( 2 );
-            expect( commit ).toHaveBeenNthCalledWith( 1, "setSettings", { setting: "thumb", value: false });
-            expect( commit ).toHaveBeenNthCalledWith( 2, "setSettings", { setting: "beginner", value: true });
+            expect( commit ).toHaveBeenNthCalledWith( 1, "setSetting", { setting: "thumb", value: false });
+            expect( commit ).toHaveBeenNthCalledWith( 2, "setSetting", { setting: "beginner", value: true });
         });
     });
 });

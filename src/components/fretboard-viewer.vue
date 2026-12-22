@@ -21,18 +21,45 @@
  * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 <template>
-    <div class="fretboard-viewer">
+    <div
+        class="fretboard-viewer"
+        :class="{
+            'fretboard-viewer--multiple': isScaleViewer && !expandChords,
+            'fretboard-viewer--name-my-chord': isNameMyChord,
+        }"
+    >
         <div class="fretboard-viewer__header">
-            <div
-                v-if="isScaleViewer"
-                class="fretboard-viewer__info"
-            >
-                <h2 class="fretboard-viewer__info-title">{{ scaleName }}</h2>
-                <h3 v-if="scaleAltNames" class="fretboard-viewer__info-alt-title">
+            <div class="fretboard-viewer__info">
+                <h2 class="fretboard-viewer__info-title">{{ isScaleViewer ? scaleName : "Name my chord!" }}</h2>
+                <h3 v-if="isScaleViewer && scaleAltNames" class="fretboard-viewer__info-alt-title">
                     Also known as: <span class="fretboard-viewer__info-alt-names">{{ scaleAltNames }}</span>
                 </h3>
             </div>
-            <div class="fretboard-viewer__options">
+            <div
+                v-if="isScaleViewer"
+                class="fretboard-viewer__options"
+            >
+                <button
+                    type="button"
+                    class="button button--padded"
+                    :class="{
+                        'button--active': !expandChords,
+                    }"
+                    @click="expandChords = false"
+                >Scale</button>
+                <button
+                    type="button"
+                    class="button button--padded"
+                    :class="{
+                        'button--active': expandChords,
+                    }"
+                    @click="expandChords = true"
+                >Chords</button>
+            </div>
+            <div
+                v-if="!expandChords"
+                class="fretboard-viewer__options fretboard-viewer__options--padded"
+            >
                 <div class="fretboard-viewer__options-option">
                     <label>View</label>
                     <model-select
@@ -62,7 +89,10 @@
                 </div>
             </div>
         </div>
-        <div class="fretboard-viewer__fretboard">
+        <div
+            v-if="!expandChords || !isScaleViewer"
+            class="fretboard-viewer__fretboard"
+        >
             <string-viewer
                 v-for="( note, index ) in tuning.strings"
                 :key="`string_${index}`"
@@ -72,7 +102,10 @@
                 :start-fret="startFret"
             />
         </div>
-        <chord-list v-if="isScaleViewer" />
+        <chord-list
+            v-if="isScaleViewer"
+            :expanded="expandChords"
+        />
     </div>
 </template>
 
@@ -90,6 +123,9 @@ export default {
         ModelSelect,
         StringViewer,
     },
+    data: () => ({
+        expandChords: false, 
+    }),
     computed: {
         ...mapState([
             "fretAmount",
@@ -98,6 +134,7 @@ export default {
         ]),
         ...mapGetters([
             "isMobile",
+            "isNameMyChord",
             "isScaleViewer",
             "scaleName",
             "scaleAltNames",
@@ -105,8 +142,8 @@ export default {
         ]),
         availableViewOptions() {
             const options = [
-                { value: VIEW_OPTIONS.FRETS,   text: "Fret numbers" },
-                { value: VIEW_OPTIONS.NOTES,   text: "Note names" },
+                { value: VIEW_OPTIONS.FRETS, text: "Fret numbers" },
+                { value: VIEW_OPTIONS.NOTES, text: "Note names" },
             ];
             if ( this.isScaleViewer ) {
                 options.push({ value: VIEW_OPTIONS.DEGREES, text: "Scale degrees" });
@@ -177,17 +214,30 @@ export default {
 @use "@/styles/ui";
 
 .fretboard-viewer {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: stretch;
     border-right: 1px solid variables.$color-5;
+    @include mixins.fluidHeight();
+    
+    &--multiple {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: stretch;
+
+        @include mixins.tall() {
+            justify-content: start;
+        }
+    }
+
+    &--name-my-chord {
+        flex: unset;
+        min-height: unset;
+    }
 
     &__info {
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding: 0 0 variables.$spacing-medium;
+        padding: 0 0 variables.$spacing-small;
 
         &-title {
             margin: 0;
@@ -209,9 +259,12 @@ export default {
         align-items: center;
         justify-content: center;
         gap: variables.$spacing-medium;
-        padding: variables.$spacing-medium 0;
-        border-top: 1px solid variables.$color-5;
+        padding: 0 0 variables.$spacing-medium;
         border-bottom: 1px solid variables.$color-5;
+
+        &--padded {
+            margin-top: variables.$spacing-medium;
+        }
 
         &-option {
             display: flex;
@@ -226,6 +279,22 @@ export default {
             .large {
                 max-width: 140px;
             }
+        }
+
+        .button {
+            border-color: variables.$color-3;
+            color: variables.$color-3;
+
+            &:hover {
+                border-color: variables.$color-2;
+                color: variables.$color-1;
+            }
+        }
+
+        .button--active {
+            cursor: initial;
+            border-color: variables.$color-2;
+            color: variables.$color-1;
         }
 
         &-select {

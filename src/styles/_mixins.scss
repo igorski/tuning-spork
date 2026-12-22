@@ -33,7 +33,13 @@
 }
 
 @mixin tight {
-    @media (max-width: #{variables.$tight-width}) {
+    @media (max-width: #{variables.$tight-width}) or (max-height: #{variables.$tight-height}) {
+        @content;
+    }
+}
+
+@mixin tall() {
+    @media (min-height: #{variables.$tall-height}) {
         @content;
     }
 }
@@ -111,6 +117,10 @@
     &--active {
         background-color: variables.$color-2;
         color: variables.$color-1;
+    }
+
+    &--padded {
+        padding: variables.$spacing-small variables.$spacing-xlarge;
     }
 }
 
@@ -246,4 +256,11 @@
             }
         }
     }
+}
+
+@mixin fluidHeight() {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
 }

@@ -21,71 +21,61 @@
  * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 <template>
-    <div class="chord-list">
+    <div
+        class="chord-list"
+        :class="{
+            'chord-list--expanded': expanded,
+        }"
+    >
         <chord-overlay
             v-if="selectedChord !== null"
             :chord="selectedChord"
             @close="setSelectedChord( null )"
         />
-        <fieldset v-if="false" class="chord-list__types">
-            <div class="ui checkbox tuning-spork-checkbox">
-                <input
-                    type="checkbox"
-                    v-model="powerChords"
-                    id="powerChords"
-                    name="powerChords"
-                    data-event-power-chords-toggled
-                />
-                <label for="powerChords" class="tuning-spork-label">Power chords</label>
-            </div>
-            <div class="ui checkbox tuning-spork-checkbox">
-                <input
-                    type="checkbox"
-                    v-model="basicChords"
-                    id="basicChords"
-                    name="basicChords"
-                    data-event-basic-chords-toggled
-                />
-                <label for="basicChords" class="tuning-spork-label">Basic chords</label>
-            </div>
-            <div class="ui checkbox tuning-spork-checkbox">
-                <input
-                    type="checkbox"
-                    v-model="extendedChords"
-                    id="extendedChords"
-                    name="extendedChords"
-                    data-event-extended-chords-toggled
-                />
-                <label for="extendedChords" class="tuning-spork-label">Extended chords</label>
-            </div>
-        </fieldset>
         <p
-            v-if="false"
+            v-if="expanded"
             class="explanation"
         >
             These chords fit the chosen scale. You can use the above scale to improvise freely
             over a chord progression made of below chords.
-            Hover over or tap the chord to view recommended fingerings for your instrument and its tuning.
+            Click/tap the chord to view recommended fingerings for your instrument and its tuning.
         </p>
-        <div class="chord-list__entries">
-            <chord-shape
-                v-for="chord in filteredChords"
-                :key="chord.name"
-                :name="chord.name"
-                :first-string="chord.shapes[ 0 ].firstString"
-                :first-fret="chord.shapes[ 0 ].firstFret"
-                :fretted-notes="chord.shapes[ 0 ].frettedNotes"
-                class="chord-list__entry"
-                @click="setSelectedChord( chord )"
+        <div
+            class="chord-list__wrapper"
+            :class="{
+                'chord-list__wrapper--expanded': expanded,
+            }"
+        >
+            <chord-settings
+                v-if="expanded"
+                class="chord-list__settings"
             />
+            <div
+                class="chord-list__entries"
+                :class="{
+                    'chord-list__entries--expanded': expanded,
+                }"
+            >
+                <chord-shape
+                    v-for="chord in filteredChords"
+                    :key="chord.name"
+                    :name="chord.name"
+                    :first-string="chord.shapes[ 0 ].firstString"
+                    :first-fret="chord.shapes[ 0 ].firstFret"
+                    :fretted-notes="chord.shapes[ 0 ].frettedNotes"
+                    class="chord-list__entry"
+                    @click="setSelectedChord( chord )"
+                />
+            </div>
         </div>
     </div>
 </template>
 
 <script>
-import { mapState, mapGetters, mapMutations } from "vuex";
+import { mapState, mapGetters } from "vuex";
 import { isPowerChord } from "@/utils/chord-util";
 import ChordOverlay from "./chord-overlay.vue";
+import ChordSettings from "./chord-settings.vue";
 import ChordShape from "./chord-shape.vue";
 
 import "semantic-ui-css/components/checkbox.min.css";
@@ -93,7 +83,14 @@ import "semantic-ui-css/components/checkbox.min.css";
 export default {
     components: {
         ChordOverlay,
+        ChordSettings,
         ChordShape,
+    },
+    props: {
+        expanded: {
+            type: Boolean,
+            default: false,
+        },
     },
     data: () => ({
         selectedChord: null,
@@ -106,41 +103,17 @@ export default {
         ...mapGetters([
             "availableScaleChords",
         ]),
-        powerChords: {
-            get() {
-                return this.chordOptions.power;
-            },
-            set( value ) {
-                this.setChordOption({ option: "power", value });
-            },
-        },
-        basicChords: {
-            get() {
-                return this.chordOptions.basic;
-            },
-            set( value ) {
-                this.setChordOption({ option: "basic", value });
-            }
-        },
-        extendedChords: {
-            get() {
-                return this.chordOptions.extended;
-            },
-            set( value ) {
-                this.setChordOption({ option: "extended", value });
-            }
-        },
         filteredChords() {
             const tuning = [ ...this.tuning.strings ].reverse();
 
             return this.availableScaleChords.filter( chord => {
-                if ( this.powerChords && isPowerChord( chord )) {
+                if ( this.chordOptions.power && isPowerChord( chord )) {
                     return chord;
                 }
-                if ( this.basicChords && chord.notes.length === 3 ) {
+                if ( this.chordOptions.basic && chord.notes.length === 3 ) {
                     return chord;
                 }
-                if ( this.extendedChords && chord.notes.length > 3 ) {
+                if ( this.chordOptions.extended && chord.notes.length > 3 ) {
                     return chord;
                 }
                 return null;
@@ -149,9 +122,6 @@ export default {
         },
     },
     methods: {
-        ...mapMutations([
-            "setChordOption",
-        ]),
         async setSelectedChord( chord = null ) {
             if ( chord && this.selectedChord?.name === chord.name ) {
                 this.selectedChord = null;
@@ -174,12 +144,27 @@ export default {
 
 .chord-list {
     padding: 0 variables.$spacing-medium;
-    
-    &__types {
-        display: flex;
-        border: none;
-        padding: 0 0 variables.$spacing-small;
-        margin: 0;
+
+    &--expanded {
+        @include mixins.fluidHeight();
+    }
+
+    &__wrapper {
+        &--expanded {
+            display: flex;
+            @include mixins.fluidHeight();
+            flex-direction: row;
+
+            .chord-list__entries {
+                height: fit-content;
+                overflow-x: hidden;
+                overflow-y: auto;
+            }
+        }
+    }
+
+    &__settings {
+        max-height: stretch;
     }
 
     &__entries {
@@ -191,6 +176,18 @@ export default {
             display: flex;
             gap: variables.$spacing-medium;
             padding-bottom: variables.$spacing-medium;
+        }
+
+        &--expanded {
+            flex-wrap: wrap;
+            max-height: stretch;
+        }
+
+        @include mixins.tall() {
+            justify-content: center;
+            flex-wrap: wrap;
+            overflow-x: hidden;
+            overflow-y: auto;
         }
     }
 

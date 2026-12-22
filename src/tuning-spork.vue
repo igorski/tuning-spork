@@ -196,6 +196,7 @@ export default {
         
         @include mixins.large() {
             padding-bottom: variables.$spacing-small;
+            @include mixins.fluidHeight();
         }
         
         @include mixins.mobile() {

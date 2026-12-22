@@ -158,6 +158,7 @@ export default {
     }
 
     @include mixins.tight() {
+        padding: variables.$spacing-medium variables.$spacing-large;
         &__title {
             display: none;
         }

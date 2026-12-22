@@ -78,7 +78,7 @@ export const createState = ( partialState = {}) => ({
     chordOptions: {
         power: false,
         basic: true,
-        extended: true,
+        extended: false,
     },
     settings: {
         thumb: true,
@@ -153,6 +153,7 @@ export default {
 
             for ( let noteIndex = 0; noteIndex < intervals.length; ++noteIndex ) {
                 const note = scaleNotes[ noteIndex ];
+                const noteChords = [];
                 Object.keys( Chords ).forEach( chordName => {
                     const semitones = Chords[ chordName ];
 
@@ -174,7 +175,7 @@ export default {
                             return;
                         }
                     }
-                    out.push({
+                    noteChords.push({
                         name: `${note} ${chordName}`,
                         intervals: semitones,
                         notes: chordNotes,
@@ -193,6 +194,12 @@ export default {
                         }, [])
                     });
                 });
+                // sort chords by ascending name and note amounts
+                noteChords
+                    .sort(( a, b ) => a.name < b.name ? 1 : -1 )
+                    .sort(( a, b ) => a.intervals.length > b.intervals.length ? 1 : -1 );
+                
+                out.push( ...noteChords );
             }
             return out;
         },
@@ -292,7 +299,7 @@ export default {
                 const parsed = JSON.parse( settings );
                 for ( const setting of [ "thumb", "beginner" ]) {
                     if ( typeof parsed[ setting ] !== "undefined" ) {
-                        commit( "setSettings", { setting, value: parsed[ setting ] });
+                        commit( "setSetting", { setting, value: parsed[ setting ] });
                     }
                 }
             } catch {}
