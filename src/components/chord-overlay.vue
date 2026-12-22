@@ -33,7 +33,7 @@
             @click="closeOverlay()"
         >&#x2715;</button>
         <div
-            v-if="shapes.length"
+            v-if="sortedShapes.length"
         >
             <chord-shape
                 v-for="(shape, index) in sortedShapes"
@@ -68,16 +68,12 @@
 
 <script>
 import { mapState, mapGetters } from "vuex";
-import { getChordShape } from "@/utils/chord-util";
 import ChordShape from "./chord-shape.vue";
-
-// the frets from which we will start calculating our chords (0 = open chord)
-const STARTING_FRETS = [ 0, 1, 2, 4, 6, 8, 10 ];
 
 export default {
     emits: [ "close" ],
     components: {
-        ChordShape
+        ChordShape,
     },
     props: {
         chord: {
@@ -86,7 +82,6 @@ export default {
         },
     },
     data: () => ({
-        shapes: [], // will be rendered on mount
         // TODO: allow more frets for shorter scale instruments (e.g. ukelele)?
         // or at a higher fret range (e.g. beyond 12th)?
         visibleFrets: 4,
@@ -94,8 +89,6 @@ export default {
     computed: {
         ...mapState([
             "instrumentType",
-            "notes",
-            "settings",
             "tuning",
         ]),
         ...mapGetters([
@@ -103,7 +96,7 @@ export default {
         ]),
         sortedShapes() {
             // lower frets first
-            return [ ...this.shapes ].sort(( a, b ) => {
+            return [ ...this.chord.shapes ].sort(( a, b ) => {
                 if ( a.firstFret < b.firstFret ) return -1;
                 if ( a.firstFret > b.firstFret ) return 1;
                 return 0;
@@ -113,28 +106,7 @@ export default {
             return this.chord.notes.map( note => this.availableScaleNotes.indexOf( note ) + 1 );
         },
     },
-    mounted() {
-        this.renderShapes();
-    },
     methods: {
-        renderShapes() {
-            const tuning = [ ...this.tuning.strings ].reverse();
-            const { intervals } = this.chord;
-            const rootNote = this.chord.notes[ 0 ];
-            const { thumb, beginner } = this.settings;
-
-            STARTING_FRETS.forEach( fret => {
-                const shape = getChordShape( tuning, rootNote, intervals, fret, { thumb, beginner });
-                if ( shape ) {
-                    // omit duplicates
-                    const shapeId = shape.frettedNotes.join( "|" );
-                    if ( this.shapes.find( compare => compare.frettedNotes.join( "|" ) === shapeId )) {
-                        return;
-                    }
-                    this.shapes.push( shape );
-                }
-            });
-        },
         closeOverlay() {
             this.$emit( "close" );
         },

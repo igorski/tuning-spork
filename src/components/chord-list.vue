@@ -69,14 +69,14 @@
         </p>
         <div class="chord-list__entries">
             <chord-shape
-                v-for="item in filteredChords"
-                :key="item.chord.name"
-                :name="item.chord.name"
-                :first-string="item.shape.firstString"
-                :first-fret="item.shape.firstFret"
-                :fretted-notes="item.shape.frettedNotes"
+                v-for="chord in filteredChords"
+                :key="chord.name"
+                :name="chord.name"
+                :first-string="chord.shapes[ 0 ].firstString"
+                :first-fret="chord.shapes[ 0 ].firstFret"
+                :fretted-notes="chord.shapes[ 0 ].frettedNotes"
                 class="chord-list__entry"
-                @click="setSelectedChord( item.chord )"
+                @click="setSelectedChord( chord )"
             />
         </div>
     </div>
@@ -84,7 +84,7 @@
 
 <script>
 import { mapState, mapGetters, mapMutations } from "vuex";
-import { getChordShape, isPowerChord } from "@/utils/chord-util";
+import { isPowerChord } from "@/utils/chord-util";
 import ChordOverlay from "./chord-overlay.vue";
 import ChordShape from "./chord-shape.vue";
 
@@ -145,12 +145,7 @@ export default {
                 }
                 return null;
             })
-            .filter( chord => chord.notes.length <= tuning.length )
-            .map( chord => ({
-                chord,
-                shape: getChordShape( tuning, chord.notes[ 0 ], chord.intervals, 0, { thumb: false, beginner: true })
-            }))
-            .filter( chord => !!chord.shape );
+            .filter( chord => chord.notes.length <= tuning.length && chord.shapes.length > 0 )
         },
     },
     methods: {
