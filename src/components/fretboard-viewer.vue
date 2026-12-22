@@ -201,9 +201,6 @@ export default {
             "setFretAmount",
             "setStartFret",
         ]),
-        setMode( mode ) {
-            this.mode = mode;
-        },
     }
 };
 </script>
