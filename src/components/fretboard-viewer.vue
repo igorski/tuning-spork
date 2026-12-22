@@ -90,7 +90,7 @@
             </div>
         </div>
         <div
-            v-if="!expandChords || !isScaleViewer"
+            v-if="!expandChords || isNameMyChord"
             class="fretboard-viewer__fretboard"
         >
             <string-viewer

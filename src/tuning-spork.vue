@@ -63,10 +63,8 @@
                             />
                         </div>
                         <div class="tuning-spork__content">
-                            <!-- instrument fretboard -->
                             <fretboard-viewer />
-                            <!-- "name my chord" mode -->
-                            <name-my-chord v-if="!isScaleViewer" />
+                            <name-my-chord v-if="isNameMyChord" />
                         </div>
                     </div>
                 </div>
@@ -130,6 +128,7 @@ export default {
         ]),
         ...mapGetters([
             "isScaleViewer",
+            "isNameMyChord",
         ]),
         showBlind() {
             return this.selectedChord || this.tunerOpened;
