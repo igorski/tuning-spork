@@ -143,13 +143,7 @@ export default {
 .chord-list {
     &--expanded {
         @include mixins.fluidHeight();
-
-        @include mixins.large() {
-            width: calc( 100vw - variables.$scale-selector-width );
-        }
-        @include mixins.ideal() {
-            width: auto;
-        }
+        @include mixins.fitWidthToContentContainer();
     }
 
     &__explanation {

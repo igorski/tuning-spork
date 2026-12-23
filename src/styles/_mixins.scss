@@ -262,3 +262,13 @@
     flex: 1;
     min-height: 0;
 }
+
+@mixin fitWidthToContentContainer() {
+    @include large() {
+        width: calc( 100vw - variables.$scale-selector-width );
+    }
+    
+    @include ideal() {
+        width: auto;
+    }
+}

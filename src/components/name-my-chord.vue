@@ -220,6 +220,7 @@ export default {
 @use "@/styles/_mixins";
 
 .name-my-chord {
+    @include mixins.boxSize();
     padding: 0 variables.$spacing-large;
 
     &__name {
@@ -243,7 +244,7 @@ export default {
     &__scales {
         display: flex;
         flex-direction: row;
-        flex-wrap: balance;
+        flex-flow: wrap;
         gap: variables.$spacing-small;
 
         &--divided {
@@ -257,8 +258,6 @@ export default {
         padding: variables.$spacing-large 0;
     }
 
-    @include mixins.large() {
-        width: calc( 100vw - variables.$scale-selector-width );
-    }
+    @include mixins.fitWidthToContentContainer();
 }
 </style>
