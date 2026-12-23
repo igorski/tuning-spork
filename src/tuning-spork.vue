@@ -192,6 +192,7 @@ export default {
             display: flex;
             justify-content: center;
             margin: 0 auto;
+            width: calc( 100% - variables.$scale-selector-width );
         }
 
         @include mixins.mobile() {

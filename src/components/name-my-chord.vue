@@ -256,5 +256,9 @@ export default {
     &__checkbox {
         padding: variables.$spacing-large 0;
     }
+
+    @include mixins.large() {
+        width: calc( 100vw - variables.$scale-selector-width );
+    }
 }
 </style>

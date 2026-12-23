@@ -223,10 +223,6 @@ export default {
         @include mixins.tall() {
             justify-content: start;
         }
-
-        @include mixins.mobile() {
-            justify-content: space-around;
-        }
     }
 
     &--name-my-chord {
@@ -320,7 +316,6 @@ export default {
     }
 
     &__fretboard {
-        width: 100%;
         padding: variables.$spacing-medium variables.$spacing-small 0 0;
         // background-color: variables.$color-5;
         @include mixins.boxSize();
