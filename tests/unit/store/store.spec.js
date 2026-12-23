@@ -4,6 +4,13 @@ import store, { createState } from "@/store";
 
 const { getters, mutations, actions } = store;
 
+const mockGetChordShape = vi.fn();
+const mockSortChords = vi.fn();
+vi.mock( "@/utils/chord-util", () => ({
+    getChordShape: vi.fn(( ...args ) => mockGetChordShape( ...args )),
+    sortChords: vi.fn(( ...args ) => mockSortChords( ...args )),
+}));
+
 const mockStore = vi.fn();
 const mockRetrieve = vi.fn();
 vi.mock( "@/utils/storage-util", () => ({
@@ -59,6 +66,25 @@ describe( "Vuex store", () => {
             ]);
         });
 
+        it( "should be able to retrieve the chords for a scale, reflecting the selected key and tuning", () => {
+            const state = createState({ scaleId: "minor", key: "E" });
+
+            mockSortChords.mockImplementation( chords => chords );
+
+            const chords = getters.availableScaleChords( state, {
+                availableScaleNotes: getters.availableScaleNotes( state ),
+                availableStringAmountsForCurrentInstrument: getters.availableStringAmountsForCurrentInstrument( state ),
+            });
+
+            expect( chords ).toHaveLength( 52 );
+            
+            expect( mockSortChords ).toHaveBeenCalledTimes( 7 );
+            expect( mockGetChordShape ).toHaveBeenCalledWith(
+                [ "E", "A", "D", "G", "B", "E" ], "E", [ 0, 2, 7 ], expect.any( Number ),
+                { thumb: state.settings.thumb, beginner: state.settings.beginner },
+            );
+        });
+
         it( "should be able to format the chosen key and scale using the scale name instead of id", () => {
             const state = createState({ scaleId: "minor", key: "C", scaleName: "aeolian" });
 
@@ -97,6 +123,16 @@ describe( "Vuex store", () => {
             expect( state.scaleName ).toEqual( "ionian" );
         });
 
+        it( "should be able to set the selected chord", () => {
+            const state = createState();
+
+            const mockChord = { name: "C5" };
+
+            mutations.setSelectedChord( state, mockChord );
+
+            expect( state.selectedChord ).toEqual( mockChord );
+        });
+
         it( "should be able to update known settings", () => {
             const state = createState({ settings: { thumb: false, beginner: false } });
 
@@ -113,25 +149,39 @@ describe( "Vuex store", () => {
 
     describe( "actions", () => {
         it( "should be able to store settings", () => {
-            const state = createState({ settings: { thumb: false, beginner: true } });
-
+            const state = createState({
+                settings: {
+                    thumb: false,
+                    beginner: true,
+                    chordOptions: {
+                        power: true,
+                        basic: false,
+                        extended: true,
+                    },
+                },
+            });
             actions.storeSettings({ state });
 
             expect( mockStore ).toHaveBeenCalledWith(
                 expect.any( String ),
-                `{"thumb":false,"beginner":true}`
+                `{"thumb":false,"beginner":true,"chordOptions":{"power":true,"basic":false,"extended":true}}`
             );
         });
 
         it( "should be able to restore saved settings", () => {
             const commit = vi.fn();
-            mockRetrieve.mockReturnValueOnce( `{"thumb":false,"beginner":true}` );
+            mockRetrieve.mockReturnValueOnce(
+                 `{"thumb":false,"beginner":true,"chordOptions":{"power":true,"basic":false,"extended":true}}`
+            );
 
             actions.restoreSettings(({ commit }));
 
-            expect( commit ).toHaveBeenCalledTimes( 2 );
-            expect( commit ).toHaveBeenNthCalledWith( 1, "setSettings", { setting: "thumb", value: false });
-            expect( commit ).toHaveBeenNthCalledWith( 2, "setSettings", { setting: "beginner", value: true });
+            expect( commit ).toHaveBeenCalledTimes( 5 );
+            expect( commit ).toHaveBeenNthCalledWith( 1, "setSetting", { setting: "thumb", value: false });
+            expect( commit ).toHaveBeenNthCalledWith( 2, "setSetting", { setting: "beginner", value: true });
+            expect( commit ).toHaveBeenNthCalledWith( 3, "setChordOption", { option: "power", value: true });
+            expect( commit ).toHaveBeenNthCalledWith( 4, "setChordOption", { option: "basic", value: false });
+            expect( commit ).toHaveBeenNthCalledWith( 5, "setChordOption", { option: "extended", value: true });
         });
     });
 });

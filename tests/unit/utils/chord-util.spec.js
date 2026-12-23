@@ -1,20 +1,15 @@
 import { describe, it, expect } from "vitest";
 import Chords from "@/definitions/chords";
 import Tunings from "@/definitions/tunings";
-import { getChordShape, shapeToString } from "@/utils/chord-util";
+import { getChordShape, shapeToString, sortChords } from "@/utils/chord-util";
 
 describe( "Chord utility", () => {
-    it( "should be able to convert a fretted string shape to a string", () => {
-        const shape = [ null, 0, 2, 2, 2, 0 ];
-        expect( shapeToString( shape )).toEqual( "X02220" );
-    });
-
     describe( "When calculating shapes for a requested chord", () => {
         const standardTuning = Tunings.find( tuning => tuning.type === "guitar" && tuning.name === "Standard" ).strings;
 
         function getShapeAsString( root, scale, startFret, options = { thumb: true, beginner: false }) {
             const shape = getChordShape( standardTuning, root, scale, startFret, options );
-            return shape ? shapeToString( shape ) : null;
+            return shape ? shapeToString( shape.frettedNotes ) : null;
         }
         
         describe( "And using standard tuning", () => {
@@ -158,24 +153,45 @@ describe( "Chord utility", () => {
             it( "Should calculate common power chord shapes in drop D tuning", () => {
                 const dropDtuning = Tunings.find( tuning => tuning.type === "guitar" && tuning.name === "Drop D" ).strings;
 
-                expect( shapeToString( getChordShape( dropDtuning, "D", Chords[ "5" ], 0 ))).toEqual( "000XXX" );
-                expect( shapeToString( getChordShape( dropDtuning, "D", Chords[ "5" ], 5 ))).toEqual( "X577XX" );
-                expect( shapeToString( getChordShape( dropDtuning, "E", Chords[ "5" ], 2 ))).toEqual( "222XXX" );
+                expect( shapeToString( getChordShape( dropDtuning, "D", Chords[ "5" ], 0 ).frettedNotes )).toEqual( "000XXX" );
+                expect( shapeToString( getChordShape( dropDtuning, "D", Chords[ "5" ], 5 ).frettedNotes )).toEqual( "X577XX" );
+                expect( shapeToString( getChordShape( dropDtuning, "E", Chords[ "5" ], 2 ).frettedNotes )).toEqual( "222XXX" );
             });
 
             it( "Should calculate common common open chords in open tunings", () => {
                 const openDTuning = Tunings.find( tuning => tuning.type === "guitar" && tuning.name === "Open D" ).strings;
 
-                expect( shapeToString( getChordShape( openDTuning, "D", Chords.major, 0 ))).toEqual( "000000" );
-                expect( shapeToString( getChordShape( openDTuning, "D", Chords.minor, 0 ))).toEqual( "000303" );
-                expect( shapeToString( getChordShape( openDTuning, "G", Chords.major, 2 ))).toEqual( "555555" );
+                expect( shapeToString( getChordShape( openDTuning, "D", Chords.major, 0 ).frettedNotes )).toEqual( "000000" );
+                expect( shapeToString( getChordShape( openDTuning, "D", Chords.minor, 0 ).frettedNotes )).toEqual( "000303" );
+                expect( shapeToString( getChordShape( openDTuning, "G", Chords.major, 2 ).frettedNotes )).toEqual( "555555" );
 
                 const openDmTuning = Tunings.find( tuning => tuning.type === "guitar" && tuning.name === "Open D minor" ).strings;
 
-                expect( shapeToString( getChordShape( openDmTuning, "D", Chords.major, 0 ))).toEqual( "000100" );
-                expect( shapeToString( getChordShape( openDmTuning, "D", Chords.minor, 0 ))).toEqual( "000000" );
-                expect( shapeToString( getChordShape( openDmTuning, "G", Chords.major, 2 ))).toEqual( "555655" );
+                expect( shapeToString( getChordShape( openDmTuning, "D", Chords.major, 0 ).frettedNotes )).toEqual( "000100" );
+                expect( shapeToString( getChordShape( openDmTuning, "D", Chords.minor, 0 ).frettedNotes )).toEqual( "000000" );
+                expect( shapeToString( getChordShape( openDmTuning, "G", Chords.major, 2 ).frettedNotes )).toEqual( "555655" );
             });
         });
+    });
+
+    it( "should be able to convert a fretted string shape to a string", () => {
+        const shape = [ null, 0, 2, 2, 2, 0 ];
+        expect( shapeToString( shape )).toEqual( "X02220" );
+    });
+
+    it( "should be able to sort by chord type in alphabetical order and by note amount", () => {
+        const chords = [
+            { name: "D diminished", intervals: Chords.diminished },
+            { name: "D major", intervals: Chords.major },
+            { name: "D 13", intervals: Chords[ "13" ]},
+            { name: "D minor", intervals: Chords.minor },
+        ];
+
+        expect( sortChords( chords )).toEqual([
+            { name: "D major", intervals: Chords.major },
+            { name: "D minor", intervals: Chords.minor },
+            { name: "D 13", intervals: Chords[ "13" ]},
+            { name: "D diminished", intervals: Chords.diminished },
+        ]);
     });
 });

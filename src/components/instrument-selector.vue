@@ -158,6 +158,8 @@ export default {
     }
 
     @include mixins.tight() {
+        padding: variables.$spacing-medium variables.$spacing-large;
+        
         &__title {
             display: none;
         }
@@ -165,6 +167,8 @@ export default {
 
     &__close-button {
         @include mixins.closeButton();
+        z-index: 1;
+        top: #{variables.$spacing-medium + variables.$spacing-small};
         color: #000;
 
         @include mixins.large() {

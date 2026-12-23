@@ -4,8 +4,11 @@ $app-width: 960px;
 $tablet-portrait-width: 768px;
 $mobile-width: 685px; // the threshold below which we start to use the mobile view
 $tight-width: 1099px;
+$tight-height: 880px;
+$tall-height: 1000px;
 
 // spacings
+$spacing-xxsmall: 2px;
 $spacing-xsmall: 4px;
 $spacing-small: 7px;
 $spacing-medium: 14px;
@@ -18,6 +21,7 @@ $toggle-width: 55px;
 $scale-selector-width: 325px;
 $configuration-height: 166px; // on ideal screen
 $mobile-configuration-height: 45px;
+$chord-shape-height: 125px;
 
 $ideal-width: #{$app-width + $scale-selector-width};
 $app-ideal-top-margin: $spacing-medium;
@@ -29,7 +33,8 @@ $color-3: #5dbcef; // notes
 $color-4: #433E0E; // active state buttons
 $color-5: #232b3c; // header / dark colours
 $color-6: #dc607d;
-$color-text: #63768D;
+$color-text: #788AA0;// #63768D;
+$color-text-contrast: #A0ADBD;
 $color-strings: #F4D06F;
 
 // view stacking

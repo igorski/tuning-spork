@@ -21,55 +21,61 @@
  * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
  <template>
-     <div class="name-my-chord">
-         <div v-if="!chord.length" class="explanation">
-             <h2>Name my chord!</h2>
-             Found a sweet soundin' chord and you're curious what it is called ? Just fret the strings above
-             and we'll tell you what you are playing (and what scales go with it).
-         </div>
-         <div v-if="foundChord">
-             <h2>{{ foundChord }}</h2>
-         </div>
-         <div v-if="scalesForRoot.scales.length">
-             <p>The following scales (based on the chords root note) are in key with this chord:</p>
-             <button
-                 v-for="scaleName in scalesForRoot.scales"
-                 :key="`${scalesForRoot.root}_${scaleName}`"
-                 type="button"
-                 class="name-my-chord__scale-button"
-                 @click="showScale( scalesForRoot.root, scaleName )"
-             >
-                 {{ scalesForRoot.root }} {{ scaleName }}
-             </button>
-         </div>
-         <div class="ui checkbox tuning-spork-checkbox name-my-chord__checkbox">
-             <input
-                 type="checkbox"
-                 v-model="showAllScales"
-                 id="showAllScales"
-                 name="showAllScales"
-             />
-             <label for="showAllScales" class="tuning-spork-label">Show scales outside of root note keys</label>
-         </div>
-         <div v-if="showAllScales && scalesForAll.length">
-             <p>The following scales are based on the other notes in the chord, and are also in key (be aware that these may clash with other chords in your chord progression, consider these "safe" for the current chord only):</p>
-             <div
-                 v-for="scale in scalesForAll"
-                 :key="scale.root"
-                 class="name-my-chord__scale-divider"
-             >
-                 <button
-                     v-for="scaleName in scale.scales"
-                     :key="`${scale.root}_${scaleName}`"
-                     type="button"
-                     class="name-my-chord__scale-button"
-                     @click="showScale( scale.root, scaleName )"
-                 >
-                     {{ scale.root }} {{ scaleName }}
-                 </button>
-             </div>
-         </div>
-     </div>
+    <div class="name-my-chord">
+        <div
+            v-if="!chord.length"
+            class="name-my-chord__explanation"
+        >
+            Found a sweet soundin' chord and you're curious to know what it is called ? Just fret the strings above
+            and we'll tell you what you are playing (and what scales go with it).
+        </div>
+        <div v-if="foundChord">
+            <h2 class="name-my-chord__name">{{ foundChord }}</h2>
+        </div>
+        <p v-if="scalesForRoot.scales.length">
+            The following scales (based on the chords root note) are in key with this chord:
+        </p>
+        <div
+            v-if="scalesForRoot.scales.length"
+            class="name-my-chord__scales"
+        >
+            <button
+                v-for="scaleName in scalesForRoot.scales"
+                :key="`${scalesForRoot.root}_${scaleName}`"
+                type="button"
+                class="name-my-chord__scale-button"
+                @click="showScale( scalesForRoot.root, scaleName )"
+            >
+                {{ scalesForRoot.root }} {{ scaleName }}
+            </button>
+        </div>
+        <div class="ui checkbox tuning-spork-checkbox name-my-chord__checkbox">
+            <input
+                type="checkbox"
+                v-model="showAllScales"
+                id="showAllScales"
+                name="showAllScales"
+            />
+            <label for="showAllScales" class="tuning-spork-label">Show scales outside of root note keys</label>
+        </div>
+        <div v-if="showAllScales && scalesForAll.length">
+            <div
+                v-for="scale in scalesForAll"
+                :key="scale.root"
+                class="name-my-chord__scales name-my-chord__scales--divided"
+            >
+                <button
+                    v-for="scaleName in scale.scales"
+                    :key="`${scale.root}_${scaleName}`"
+                    type="button"
+                    class="name-my-chord__scale-button"
+                    @click="showScale( scale.root, scaleName )"
+                >
+                    {{ scale.root }} {{ scaleName }}
+                </button>
+            </div>
+        </div>
+    </div>
  </template>
 
 <script>
@@ -214,16 +220,44 @@ export default {
 @use "@/styles/_mixins";
 
 .name-my-chord {
-    &__scale-button {
-        @include mixins.button();
+    @include mixins.boxSize();
+    padding: 0 variables.$spacing-large;
+
+    &__name {
+        color: variables.$color-3;
     }
 
-    &__scale-divider {
-        margin-bottom: variables.$spacing-medium;
+    &__explanation {
+        max-width: 600px;
+        margin: variables.$spacing-medium 0 variables.$spacing-large;
+    }
+
+    &__scale-button {
+        @include mixins.button();
+
+        & {
+            border-width: 1px;
+            color: variables.$color-text-contrast;
+        }
+    }
+
+    &__scales {
+        display: flex;
+        flex-direction: row;
+        flex-flow: wrap;
+        gap: variables.$spacing-small;
+
+        &--divided {
+            margin-bottom: variables.$spacing-medium;
+            padding: 0 0 variables.$spacing-medium 0;
+            border-bottom: 1px solid variables.$color-5;
+        }
     }
 
     &__checkbox {
-        margin-top: variables.$spacing-medium;
+        padding: variables.$spacing-large 0;
     }
+
+    @include mixins.fitWidthToContentContainer();
 }
 </style>

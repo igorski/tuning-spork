@@ -33,7 +33,13 @@
 }
 
 @mixin tight {
-    @media (max-width: #{variables.$tight-width}) {
+    @media (max-width: #{variables.$tight-width}) or (max-height: #{variables.$tight-height}) {
+        @content;
+    }
+}
+
+@mixin tall() {
+    @media (min-height: #{variables.$tall-height}) {
         @content;
     }
 }
@@ -87,25 +93,34 @@
 @mixin button() {
     cursor: pointer;
     display: inline-block;
-    border: none;
-    border-radius: variables.$spacing-small;
+    border: 2px solid variables.$color-2;
+    border-radius: variables.$spacing-large;
     padding: variables.$spacing-small variables.$spacing-medium;
-    background-color: variables.$color-2;
-    color: variables.$color-1;
+    background-color: transparent;
+    color: variables.$color-2;
     font-size: 90%;
     font-weight: bold;
-    margin: 0 variables.$spacing-small variables.$spacing-small 0;
     @include noSelect();
 
     &:hover {
-        background-color: variables.$color-3;
+        background-color: variables.$color-2;
         color: variables.$color-1;
     }
 
     &:disabled {
         cursor: unset;
         background-color: variables.$color-5;
+        border-color: variables.$color-text;
         color: variables.$color-text;
+    }
+
+    &--active {
+        background-color: variables.$color-2;
+        color: variables.$color-1;
+    }
+
+    &--padded {
+        padding: variables.$spacing-small variables.$spacing-xlarge;
     }
 }
 
@@ -143,8 +158,6 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            border-radius: variables.$spacing-medium;
-            border: 2px solid #000;
         }
     }
 
@@ -240,5 +253,22 @@
                 }
             }
         }
+    }
+}
+
+@mixin fluidHeight() {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+@mixin fitWidthToContentContainer() {
+    @include large() {
+        width: calc( 100vw - variables.$scale-selector-width );
+    }
+    
+    @include ideal() {
+        width: auto;
     }
 }

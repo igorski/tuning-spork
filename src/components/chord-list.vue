@@ -21,59 +21,51 @@
  * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 <template>
-    <div>
-        <chord-overlay
-            v-if="selectedChord !== null"
-            :chord="selectedChord"
-            @close="setSelectedChord( null )"
-        />
-        <h2>Available chords</h2>
-        <fieldset class="chord-types">
-            <div class="ui checkbox tuning-spork-checkbox">
-                <input
-                    type="checkbox"
-                    v-model="powerChords"
-                    id="powerChords"
-                    name="powerChords"
-                    data-event-power-chords-toggled
-                />
-                <label for="powerChords" class="tuning-spork-label">Power chords</label>
-            </div>
-            <div class="ui checkbox tuning-spork-checkbox">
-                <input
-                    type="checkbox"
-                    v-model="basicChords"
-                    id="basicChords"
-                    name="basicChords"
-                    data-event-basic-chords-toggled
-                />
-                <label for="basicChords" class="tuning-spork-label">Basic chords</label>
-            </div>
-            <div class="ui checkbox tuning-spork-checkbox">
-                <input
-                    type="checkbox"
-                    v-model="extendedChords"
-                    id="extendedChords"
-                    name="extendedChords"
-                    data-event-extended-chords-toggled
-                />
-                <label for="extendedChords" class="tuning-spork-label">Extended chords</label>
-            </div>
-        </fieldset>
-        <p class="explanation">
+    <div
+        class="chord-list"
+        :class="{
+            'chord-list--expanded': expanded,
+        }"
+    >
+        <p
+            v-if="expanded"
+            class="chord-list__explanation"
+        >
             These chords fit the chosen scale. You can use the above scale to improvise freely
             over a chord progression made of below chords.
-            Hover over or tap the chord to view recommended fingerings for your instrument and its tuning.
+            Click/tap the chord to view recommended fingerings for your instrument and its tuning.
         </p>
+        <h3
+            v-else
+            class="chord-list__title"
+        >Chords</h3>
         <div
-            v-for="chordObject in filteredChords"
-            :key="chordObject.name"
-            class="chord-button"
-            @touchstart="setSelectedChord( chordObject )"
-            @mouseover="setSelectedChord( chordObject )"
-            @mouseout="setSelectedChord( null )"
+            class="chord-list__wrapper"
+            :class="{
+                'chord-list__wrapper--expanded': expanded,
+            }"
         >
-            {{ chordObject.name }}
+            <chord-settings
+                v-if="expanded"
+                class="chord-list__settings"
+            />
+            <div
+                class="chord-list__entries"
+                :class="{
+                    'chord-list__entries--expanded': expanded,
+                }"
+            >
+                <chord-shape
+                    v-for="chord in filteredChords"
+                    :key="chord.name"
+                    :name="chord.name"
+                    :first-string="chord.shapes[ 0 ].firstString"
+                    :first-fret="chord.shapes[ 0 ].firstFret"
+                    :fretted-notes="chord.shapes[ 0 ].frettedNotes"
+                    class="chord-list__entry"
+                    @click="handleShapeClick( chord )"
+                />
+            </div>
         </div>
     </div>
 </template>
@@ -81,71 +73,64 @@
 <script>
 import { mapState, mapGetters, mapMutations } from "vuex";
 import { isPowerChord } from "@/utils/chord-util";
-import ChordOverlay from "./chord-overlay.vue";
+import ChordSettings from "./chord-settings.vue";
+import ChordShape from "./chord-shape.vue";
 
 import "semantic-ui-css/components/checkbox.min.css";
 
 export default {
     components: {
-        ChordOverlay,
+        ChordSettings,
+        ChordShape,
     },
-    data: () => ({
-        selectedChord: null,
-    }),
+    props: {
+        expanded: {
+            type: Boolean,
+            default: false,
+        },
+    },
     computed: {
         ...mapState([
-            "chordOptions",
+            "settings",
+            "selectedChord",
             "tuning",
         ]),
         ...mapGetters([
             "availableScaleChords",
         ]),
-        powerChords: {
-            get() {
-                return this.chordOptions.power;
-            },
-            set( value ) {
-                this.setChordOption({ option: "power", value });
-            },
-        },
-        basicChords: {
-            get() {
-                return this.chordOptions.basic;
-            },
-            set( value ) {
-                this.setChordOption({ option: "basic", value });
-            }
-        },
-        extendedChords: {
-            get() {
-                return this.chordOptions.extended;
-            },
-            set( value ) {
-                this.setChordOption({ option: "extended", value });
-            }
-        },
         filteredChords() {
+            const tuning = [ ...this.tuning.strings ].reverse();
+
             return this.availableScaleChords.filter( chord => {
-                if ( this.powerChords && isPowerChord( chord )) {
+                if ( this.settings.chordOptions.power && isPowerChord( chord )) {
                     return chord;
                 }
-                if ( this.basicChords && chord.notes.length === 3 ) {
+                if ( this.settings.chordOptions.basic && chord.notes.length === 3 ) {
                     return chord;
                 }
-                if ( this.extendedChords && chord.notes.length > 3 ) {
+                if ( this.settings.chordOptions.extended && chord.notes.length > 3 ) {
                     return chord;
                 }
                 return null;
-
-            }).filter( chord => chord.notes.length <= this.tuning.strings.length );
+            })
+            .filter( chord => chord.notes.length <= tuning.length && chord.shapes.length > 0 )
         },
     },
     methods: {
         ...mapMutations([
-            "setChordOption",
+            "setSelectedChord",
         ]),
-        setSelectedChord( chord = null ) {
-            this.selectedChord = chord;
+        async handleShapeClick( chord = null ) {
+            if ( chord && this.selectedChord?.name === chord.name ) {
+                this.setSelectedChord( null );
+                return;
+            }
+            if ( this.selectedChord ) {
+                // unset current chord to prevent pooling of chord data
+                this.setSelectedChord( null );
+                await this.$nextTick();
+            }
+            this.setSelectedChord( chord );
         },
     }
 };
@@ -155,14 +140,87 @@ export default {
 @use "@/styles/_mixins";
 @use "@/styles/_variables";
 
-.chord-types {
-    display: flex;
-    border: none;
-    padding: 0 0 variables.$spacing-small;
-    margin: 0;
-}
+.chord-list {
+    &--expanded {
+        @include mixins.fluidHeight();
+        @include mixins.fitWidthToContentContainer();
+    }
 
-.chord-button {
-    @include mixins.button();
+    &__explanation {
+        width: 100%;
+        padding: 0 variables.$spacing-medium;
+        border-bottom: 1px solid variables.$color-5;
+        padding-bottom: variables.$spacing-medium;
+        margin-bottom: 0;
+    }
+
+    &__title {
+        color: variables.$color-2;
+        margin-left: variables.$spacing-medium;
+
+        @include mixins.ideal() {
+            text-align: center;
+        }
+    }
+
+    &__wrapper {
+        &--expanded {
+            display: flex;
+            @include mixins.fluidHeight();
+
+            .chord-list__entries {
+                height: fit-content;
+                overflow-x: hidden;
+                overflow-y: auto;
+                padding: variables.$spacing-medium 0 variables.$spacing-small;
+
+                @include mixins.mobile() {
+                    justify-content: center;
+                }
+            }
+
+            @include mixins.large() {
+                flex-direction: row;
+            }
+        }
+    }
+
+    &__settings {
+        max-height: stretch;
+        padding: variables.$spacing-medium variables.$spacing-medium 0;
+    }
+
+    &__entries {
+        @include mixins.styledScrollbars();
+
+        & {
+            overflow-x: auto;
+            overflow-y: hidden;
+            display: flex;
+            gap: variables.$spacing-medium;
+            padding: 0 0 variables.$spacing-medium;
+            margin: 0 variables.$spacing-medium;
+        }
+
+        &--expanded {
+            flex-wrap: wrap;
+            max-height: stretch;
+        }
+
+        @include mixins.tall() {
+            justify-content: center;
+            flex-wrap: wrap;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+    }
+
+    &__entry {
+        cursor: pointer;
+        max-height: variables.$chord-shape-height;
+        border-radius: variables.$spacing-medium;
+        overflow: hidden;
+        padding: 0;
+    }
 }
 </style>

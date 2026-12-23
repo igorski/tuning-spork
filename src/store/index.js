@@ -25,10 +25,14 @@ import Scales from "@/definitions/scales.json";
 import Tunings from "@/definitions/tunings.json";
 import { APP_MODES, INSTRUMENT_TYPES, VIEW_OPTIONS } from "@/definitions/types";
 import { store, retrieve } from "@/utils/storage-util";
+import { getChordShape, sortChords } from "@/utils/chord-util";
 import { ucFirst } from "@/utils/string-util";
 
 // reverse the string order
 const TUNINGS = Tunings.filter( t => ({ ...t, strings: t.strings.reverse() }));
+
+// the frets from which we will start calculating our chords (0 = open chord)
+const STARTING_FRETS = [ 0, 1, 2, 4, 6, 8, 10 ];
 
 const STORED_SETTINGS = "Settings"; 
 
@@ -71,16 +75,17 @@ export const createState = ( partialState = {}) => ({
     viewOption: VIEW_OPTIONS.FRETS,
     fretAmount: 13,
     startFret: 0,
-    chordOptions: {
-        power: false,
-        basic: true,
-        extended: false,
-    },
     settings: {
         thumb: true,
         beginner: false,
+        chordOptions: {
+            power: false,
+            basic: true,
+            extended: false,
+        },
     },
-    chord: [],                      // chord visualised by "Name my chord"-mode
+    chord: [], // chord visualised by "Name my chord"-mode
+    selectedChord: null, // chord object to be shown in overlay
     windowSize: {
         width: window.innerWidth,
         height: window.innerHeight
@@ -145,9 +150,11 @@ export default {
             // whether all known Chords have notes that fit with the scale
 
             const scaleNotes = getters.availableScaleNotes;
+            const tuning = [ ...state.tuning.strings ].reverse()
 
             for ( let noteIndex = 0; noteIndex < intervals.length; ++noteIndex ) {
                 const note = scaleNotes[ noteIndex ];
+                const noteChords = [];
                 Object.keys( Chords ).forEach( chordName => {
                     const semitones = Chords[ chordName ];
 
@@ -169,8 +176,27 @@ export default {
                             return;
                         }
                     }
-                    out.push({ name: `${note} ${chordName}`, intervals: semitones, notes: chordNotes });
+                    const { thumb, beginner } = state.settings;
+                    noteChords.push({
+                        name: `${note} ${chordName}`,
+                        intervals: semitones,
+                        notes: chordNotes,
+                        shapes: STARTING_FRETS.reduce(( acc, fret ) => {
+                            const shape = getChordShape(
+                                tuning, note, semitones, fret, { thumb, beginner }
+                            );
+                            if ( shape ) {
+                                const shapeId = shape.frettedNotes.join( "|" );
+                                if ( acc.find( compare => compare.frettedNotes.join( "|" ) === shapeId )) {
+                                    return acc; // omit duplicates
+                                }
+                                acc.push( shape );
+                            }
+                            return acc;
+                        }, [])
+                    });
                 });
+                out.push( ...sortChords( noteChords ));
             }
             return out;
         },
@@ -214,6 +240,9 @@ export default {
         setScaleName( state, name ) {
             state.scaleName = name;
         },
+        setSelectedChord( state, chord ) {
+            state.selectedChord = chord;
+        },
         tuneString( state, { index, note }) {
             state.tuning.strings[ index ] = note;
         },
@@ -240,7 +269,7 @@ export default {
         },
         setChordOption( state, { option, value }) {
             if ( /power|basic|extended/.test( option )) {
-                state.chordOptions[ option ] = value;
+                state.settings.chordOptions[ option ] = value;
             }
         },
         setSetting( state, { setting, value }) {
@@ -270,8 +299,13 @@ export default {
                 const parsed = JSON.parse( settings );
                 for ( const setting of [ "thumb", "beginner" ]) {
                     if ( typeof parsed[ setting ] !== "undefined" ) {
-                        commit( "setSettings", { setting, value: parsed[ setting ] });
+                        commit( "setSetting", { setting, value: parsed[ setting ] });
                     }
+                }
+                if ( !!parsed.chordOptions ) {
+                    Object.entries( parsed.chordOptions ).forEach(([ option, value ]) => {
+                        commit( "setChordOption", { option, value });
+                    });
                 }
             } catch {}
         },

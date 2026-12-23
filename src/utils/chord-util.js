@@ -24,6 +24,8 @@
  import { tuningToInterval } from "@/utils/interval-util";
  import Pitch from "@/utils/pitch-util";
 
+ const shapeCache = new Map(); /* <String, Object> */
+
 /**
  * Get the name of the chord described by given intervals
  *
@@ -54,6 +56,15 @@ export const isPowerChord = chord => {
 };
 
 /**
+ * Sorts chords by ascending name and note amounts
+ */
+export const sortChords = chordList => {
+    return chordList
+        .sort(( a, b ) => a.name < b.name ? 1 : -1 )
+        .sort(( a, b ) => a.intervals.length > b.intervals.length ? 1 : -1 );
+};
+
+/**
  * Calculates the closest chord shape for provided root note and start fret in the provided tuning
  * 
  * @param {string[]} tuning of the guitar (see strings entry from tunings.json)
@@ -61,13 +72,22 @@ export const isPowerChord = chord => {
  * @param {number[]} intervals of the chord to shape (entry from chords.json)
  * @param {number?} startFret index of the fret from where the shape should be constructed, this
  *                  is used as a starting point, a fitting shape can be found only at a higher fret
- * @param {{
- *            thumb: boolean,
- *            beginner: boolean,
- *        }} options to acommodate for more comfortable shapes with less stretches
- * @returns {number[]}
+ * @param {{ thumb: boolean, beginner: boolean }} options to acommodate for more comfortable shapes with less stretches
+ * 
+ * @returns {{
+ *     frettedNotes: number[],
+ *     firstFret: number,
+ *     firstString: string,
+ * } | null}
  */
 export const getChordShape = ( tuning, rootNote, intervals, startFret = 0, options = { thumb: true, beginner: false }) => {
+    // use cache to prevent repeated calculations
+    
+    const requestId = `[${tuning.join( "," )}]_${rootNote}_[${intervals.join( "," )}]_fr${startFret}_${JSON.stringify(options)}`;
+    if ( shapeCache.has( requestId )) {
+        return shapeCache.get( requestId );
+    }
+
     if ( tuning.length > 6 ) {
         options.thumb = false; // neck is too wide to use thumb-over grip
     }
@@ -119,7 +139,15 @@ export const getChordShape = ( tuning, rootNote, intervals, startFret = 0, optio
     }
     results.sort(( a, b ) => scoreShape( tuningIntervals, b, startFret ) - scoreShape( tuningIntervals, a, startFret ));
 
-    return results[ 0 ];
+    const frettedNotes = results[ 0 ];
+    const shape = {
+        frettedNotes,
+        firstFret: Math.min( ...frettedNotes.filter( fret => fret !== null )),
+        firstString: frettedNotes.reduce(( acc, fret, idx ) => fret !== null && acc === -1 ? idx : acc, -1 ),
+    };
+    shapeCache.set( requestId, shape );
+
+    return shape;
 };
 
 export const shapeToString = shape => shape.map( fret => fret !== null ? fret : "X" ).join( "" );
@@ -132,10 +160,7 @@ export const shapeToString = shape => shape.map( fret => fret !== null ? fret : 
  * @param {number} rootIndex 
  * @param {Set<number>} targetNotes 
  * @param {number} maxSpan 
- * @param {{
- *            thumb: boolean,
- *            beginner: boolean,
- *        }} options
+ * @param {{ thumb: boolean, beginner: boolean }} options
  * @returns {boolean}
  */
 function isValidChord( tuningIntervals, shape, rootIndex, targetNotes, maxSpan, options ) {

@@ -4,6 +4,13 @@
 @use "@/styles/layout";
 
 .ui.search.selection.dropdown {
+    border-radius: variables.$spacing-large;
+
+    &.active {
+        // keeps border radius aligned when opening the list
+        border-radius: #{variables.$spacing-medium + variables.$spacing-small - variables.$spacing-xxsmall};
+    }
+
     &.truncate .text {
         @include mixins.truncate();
     }
@@ -17,6 +24,17 @@
             display: initial;
         }
     }
+
+    &.button-styled {
+        border: 2px solid variables.$color-2;
+        background-color: transparent;
+        color: variables.$color-2;
+
+        &:hover {
+            background-color: variables.$color-2;
+            color: variables.$color-1;
+        }
+    }
 }
 
 .tuning-spork-checkbox {
@@ -26,15 +44,10 @@
 .tuning-spork-label {
     cursor: pointer !important;
     color: variables.$color-text !important;
+    @include mixins.noSelect();
 }
 
 .button {
     @include mixins.button();
 }
 
-.explanation {
-    @include mixins.ideal() {
-        max-width: 600px;
-        margin: variables.$spacing-medium 0 variables.$spacing-large;
-    }
-}

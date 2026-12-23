@@ -63,14 +63,8 @@
                             />
                         </div>
                         <div class="tuning-spork__content">
-                            <!-- instrument fretboard -->
                             <fretboard-viewer />
-                            <div class="tuning-spork__details">
-                                <!-- compatible chords list -->
-                                <chord-list v-if="isScaleViewer" />
-                                <!-- "name my chord" mode -->
-                                <name-my-chord v-else />
-                            </div>
+                            <name-my-chord v-if="isNameMyChord" />
                         </div>
                     </div>
                 </div>
@@ -79,7 +73,13 @@
         <div
             v-if="showBlind"
             class="tuning-spork__blind"
+            @click="setSelectedChord( null )"
         >
+            <chord-overlay
+                v-if="selectedChord !== null"
+                :chord="selectedChord"
+                @close="setSelectedChord( null )"
+            />
             <tuner-window
                 v-if="tunerOpened"
                 @close="tunerOpened = false"
@@ -92,7 +92,7 @@
 import { defineAsyncComponent } from "vue";
 import { mapActions, mapState, mapGetters, mapMutations } from "vuex";
 import ApplicationMenu from "@/components/application-menu.vue";
-import ChordList from "@/components/chord-list.vue";
+import ChordOverlay from "@/components/chord-overlay.vue";
 import FretboardViewer from "@/components/fretboard-viewer.vue";
 import InstrumentSelector from "@/components/instrument-selector.vue";
 import NameMyChord from "@/components/name-my-chord.vue";
@@ -106,7 +106,7 @@ export default {
     store,
     components: {
         ApplicationMenu,
-        ChordList,
+        ChordOverlay,
         FretboardViewer,
         InstrumentSelector,
         NameMyChord,
@@ -123,14 +123,15 @@ export default {
             "appMode",
             "configurationOpened",
             "scaleSelectorOpened",
+            "selectedChord",
             "windowSize",
         ]),
         ...mapGetters([
             "isScaleViewer",
+            "isNameMyChord",
         ]),
         showBlind() {
-            // currently only the tuner appears in a modal window
-            return this.tunerOpened;
+            return this.selectedChord || this.tunerOpened;
         },
     },
     created() {
@@ -142,6 +143,7 @@ export default {
         ...mapMutations([
             "setConfigurationOpened",
             "setScaleSelectorOpened",
+            "setSelectedChord",
             "setWindowSize",
         ]),
         ...mapActions([
@@ -190,6 +192,7 @@ export default {
             display: flex;
             justify-content: center;
             margin: 0 auto;
+            width: calc( 100% - variables.$scale-selector-width );
         }
 
         @include mixins.mobile() {
@@ -202,6 +205,7 @@ export default {
         
         @include mixins.large() {
             padding-bottom: variables.$spacing-small;
+            @include mixins.fluidHeight();
         }
         
         @include mixins.mobile() {
@@ -249,21 +253,20 @@ export default {
 
             &-toggle {
                 @include mixins.button();
-                padding: variables.$spacing-medium;
-                flex: 0.5;
-                border-radius: 0;
-                margin: 0 auto;
+
+                & {
+                    background-color: variables.$color-2;
+                    color: variables.$color-1;
+                    padding: variables.$spacing-medium;
+                    flex: 0.5;
+                    border-radius: 0;
+                    margin: 0 auto;
+                }
 
                 &:first-of-type {
-                    border-right: 3px solid variables.$color-1;
+                    border-right: 1px solid variables.$color-1;
                 }
             }
-        }
-    }
-
-    &__details {
-        @include mixins.large() {
-            padding-left: variables.$spacing-large;
         }
     }
 
