@@ -1,14 +1,9 @@
 import { describe, it, expect } from "vitest";
 import Chords from "@/definitions/chords";
 import Tunings from "@/definitions/tunings";
-import { getChordShape, shapeToString } from "@/utils/chord-util";
+import { getChordShape, shapeToString, sortChords } from "@/utils/chord-util";
 
 describe( "Chord utility", () => {
-    it( "should be able to convert a fretted string shape to a string", () => {
-        const shape = [ null, 0, 2, 2, 2, 0 ];
-        expect( shapeToString( shape )).toEqual( "X02220" );
-    });
-
     describe( "When calculating shapes for a requested chord", () => {
         const standardTuning = Tunings.find( tuning => tuning.type === "guitar" && tuning.name === "Standard" ).strings;
 
@@ -177,5 +172,26 @@ describe( "Chord utility", () => {
                 expect( shapeToString( getChordShape( openDmTuning, "G", Chords.major, 2 ).frettedNotes )).toEqual( "555655" );
             });
         });
+    });
+
+    it( "should be able to convert a fretted string shape to a string", () => {
+        const shape = [ null, 0, 2, 2, 2, 0 ];
+        expect( shapeToString( shape )).toEqual( "X02220" );
+    });
+
+    it( "should be able to sort by chord type in alphabetical order and by note amount", () => {
+        const chords = [
+            { name: "D diminished", intervals: Chords.diminished },
+            { name: "D major", intervals: Chords.major },
+            { name: "D 13", intervals: Chords[ "13" ]},
+            { name: "D minor", intervals: Chords.minor },
+        ];
+
+        expect( sortChords( chords )).toEqual([
+            { name: "D major", intervals: Chords.major },
+            { name: "D minor", intervals: Chords.minor },
+            { name: "D 13", intervals: Chords[ "13" ]},
+            { name: "D diminished", intervals: Chords.diminished },
+        ]);
     });
 });

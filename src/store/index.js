@@ -25,7 +25,7 @@ import Scales from "@/definitions/scales.json";
 import Tunings from "@/definitions/tunings.json";
 import { APP_MODES, INSTRUMENT_TYPES, VIEW_OPTIONS } from "@/definitions/types";
 import { store, retrieve } from "@/utils/storage-util";
-import { getChordShape } from "@/utils/chord-util";
+import { getChordShape, sortChords } from "@/utils/chord-util";
 import { ucFirst } from "@/utils/string-util";
 
 // reverse the string order
@@ -196,12 +196,7 @@ export default {
                         }, [])
                     });
                 });
-                // sort chords by ascending name and note amounts
-                noteChords
-                    .sort(( a, b ) => a.name < b.name ? 1 : -1 )
-                    .sort(( a, b ) => a.intervals.length > b.intervals.length ? 1 : -1 );
-                
-                out.push( ...noteChords );
+                out.push( ...sortChords( noteChords ));
             }
             return out;
         },

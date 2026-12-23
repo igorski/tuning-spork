@@ -5,8 +5,10 @@ import store, { createState } from "@/store";
 const { getters, mutations, actions } = store;
 
 const mockGetChordShape = vi.fn();
+const mockSortChords = vi.fn();
 vi.mock( "@/utils/chord-util", () => ({
     getChordShape: vi.fn(( ...args ) => mockGetChordShape( ...args )),
+    sortChords: vi.fn(( ...args ) => mockSortChords( ...args )),
 }));
 
 const mockStore = vi.fn();
@@ -67,12 +69,16 @@ describe( "Vuex store", () => {
         it( "should be able to retrieve the chords for a scale, reflecting the selected key and tuning", () => {
             const state = createState({ scaleId: "minor", key: "E" });
 
+            mockSortChords.mockImplementation( chords => chords );
+
             const chords = getters.availableScaleChords( state, {
                 availableScaleNotes: getters.availableScaleNotes( state ),
                 availableStringAmountsForCurrentInstrument: getters.availableStringAmountsForCurrentInstrument( state ),
             });
 
             expect( chords ).toHaveLength( 52 );
+            
+            expect( mockSortChords ).toHaveBeenCalledTimes( 7 );
             expect( mockGetChordShape ).toHaveBeenCalledWith(
                 [ "E", "A", "D", "G", "B", "E" ], "E", [ 0, 2, 7 ], expect.any( Number ),
                 { thumb: state.settings.thumb, beginner: state.settings.beginner },

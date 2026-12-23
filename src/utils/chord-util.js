@@ -56,6 +56,15 @@ export const isPowerChord = chord => {
 };
 
 /**
+ * Sorts chords by ascending name and note amounts
+ */
+export const sortChords = chordList => {
+    return chordList
+        .sort(( a, b ) => a.name < b.name ? 1 : -1 )
+        .sort(( a, b ) => a.intervals.length > b.intervals.length ? 1 : -1 );
+};
+
+/**
  * Calculates the closest chord shape for provided root note and start fret in the provided tuning
  * 
  * @param {string[]} tuning of the guitar (see strings entry from tunings.json)
