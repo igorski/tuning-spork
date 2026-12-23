@@ -179,7 +179,7 @@ $fretMargin: variables.$spacing-small;
             height: 20px;
             font-size: 90%;
             margin-top: $fretMargin;
-            color: variables.$color-text-contrast;
+            color: #b4bfcd;
         }
     }
 

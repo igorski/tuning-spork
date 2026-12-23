@@ -262,7 +262,7 @@ export default {
 
         @include mixins.mobile() {
             &-title {
-                margin-top: variables.$spacing-medium;
+                margin: variables.$spacing-medium 0 variables.$spacing-xsmall;
             }
 
             &-alt-title {

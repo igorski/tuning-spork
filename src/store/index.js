@@ -75,14 +75,14 @@ export const createState = ( partialState = {}) => ({
     viewOption: VIEW_OPTIONS.FRETS,
     fretAmount: 13,
     startFret: 0,
-    chordOptions: {
-        power: false,
-        basic: true,
-        extended: false,
-    },
     settings: {
         thumb: true,
         beginner: false,
+        chordOptions: {
+            power: false,
+            basic: true,
+            extended: false,
+        },
     },
     chord: [], // chord visualised by "Name my chord"-mode
     selectedChord: null, // chord object to be shown in overlay
@@ -176,13 +176,14 @@ export default {
                             return;
                         }
                     }
+                    const { thumb, beginner } = state.settings;
                     noteChords.push({
                         name: `${note} ${chordName}`,
                         intervals: semitones,
                         notes: chordNotes,
                         shapes: STARTING_FRETS.reduce(( acc, fret ) => {
                             const shape = getChordShape(
-                                tuning, note, semitones, fret, { thumb: state.settings.thumb, beginner: state.settings.beginner }
+                                tuning, note, semitones, fret, { thumb, beginner }
                             );
                             if ( shape ) {
                                 const shapeId = shape.frettedNotes.join( "|" );
@@ -273,7 +274,7 @@ export default {
         },
         setChordOption( state, { option, value }) {
             if ( /power|basic|extended/.test( option )) {
-                state.chordOptions[ option ] = value;
+                state.settings.chordOptions[ option ] = value;
             }
         },
         setSetting( state, { setting, value }) {
@@ -305,6 +306,11 @@ export default {
                     if ( typeof parsed[ setting ] !== "undefined" ) {
                         commit( "setSetting", { setting, value: parsed[ setting ] });
                     }
+                }
+                if ( !!parsed.chordOptions ) {
+                    Object.entries( parsed.chordOptions ).forEach(([ option, value ]) => {
+                        commit( "setChordOption", { option, value });
+                    });
                 }
             } catch {}
         },

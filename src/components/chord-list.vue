@@ -91,7 +91,7 @@ export default {
     },
     computed: {
         ...mapState([
-            "chordOptions",
+            "settings",
             "selectedChord",
             "tuning",
         ]),
@@ -102,13 +102,13 @@ export default {
             const tuning = [ ...this.tuning.strings ].reverse();
 
             return this.availableScaleChords.filter( chord => {
-                if ( this.chordOptions.power && isPowerChord( chord )) {
+                if ( this.settings.chordOptions.power && isPowerChord( chord )) {
                     return chord;
                 }
-                if ( this.chordOptions.basic && chord.notes.length === 3 ) {
+                if ( this.settings.chordOptions.basic && chord.notes.length === 3 ) {
                     return chord;
                 }
-                if ( this.chordOptions.extended && chord.notes.length > 3 ) {
+                if ( this.settings.chordOptions.extended && chord.notes.length > 3 ) {
                     return chord;
                 }
                 return null;

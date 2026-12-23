@@ -92,31 +92,30 @@ import { mapActions, mapMutations, mapState } from "vuex";
 export default {
     computed: {
         ...mapState([
-            "chordOptions",
             "settings",
         ]),
         powerChords: {
             get() {
-                return this.chordOptions.power;
+                return this.settings.chordOptions.power;
             },
             set( value ) {
-                this.setChordOption({ option: "power", value });
+                this.updateChordOption( "power", value );
             },
         },
         basicChords: {
             get() {
-                return this.chordOptions.basic;
+                return this.settings.chordOptions.basic;
             },
             set( value ) {
-                this.setChordOption({ option: "basic", value });
+                this.updateChordOption( "basic", value );
             }
         },
         extendedChords: {
             get() {
-                return this.chordOptions.extended;
+                return this.settings.chordOptions.extended;
             },
             set( value ) {
-                this.setChordOption({ option: "extended", value });
+                this.updateChordOption( "extended", value );
             }
         },
         useThumb: {
@@ -144,6 +143,10 @@ export default {
             "setChordOption",
             "setSetting",
         ]),
+        updateChordOption( option, value ) {
+            this.setChordOption({ option, value });
+            this.storeSettings();
+        },
         updateSetting( setting, value ) {
             this.setSetting({ setting, value });
             this.storeSettings();
@@ -176,7 +179,13 @@ export default {
         legend {
             font-weight: bold;
             padding: 0;
-            margin-bottom: variables.$spacing-small;
+            margin-bottom: variables.$spacing-medium;
+        }
+
+        &-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: variables.$spacing-small;
         }
     }
 
@@ -191,7 +200,7 @@ export default {
             width: 100%;
 
             &-inputs {
-                display: flex;
+                flex-direction: row;
                 justify-content: space-between;
             }
         }
